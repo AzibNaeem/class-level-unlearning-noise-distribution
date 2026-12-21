@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Inference cost and model size before and after unlearning.}
+\label{tab:inference}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Model} & \textbf{Parameters} & \textbf{$\mu$s / image} & \textbf{Images / s} \\
+\midrule
+Original & 11,173,962 & 72.5 & 13,796 \\
+DNF, Gaussian & 11,173,962 & 72.5 & 13,799 \\
+DNF, Structured LF & 11,173,962 & 67.7 & 14,779 \\
+USI(F)R, Gaussian & 11,173,962 & 68.0 & 14,704 \\
+USI(F)R, Structured LF & 11,173,962 & 67.9 & 14,719 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize{Forward-pass cost over the full 10,000-image test split at batch size 512, measured after warm-up. Unlearning modifies weights only, so the architecture and parameter count are unchanged by construction and any difference between rows is measurement noise.}
+\end{table}

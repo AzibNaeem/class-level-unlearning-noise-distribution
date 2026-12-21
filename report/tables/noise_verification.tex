@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Verification of the variance-matched noise samplers.}
+\label{tab:noise_verification}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Noise family} & \textbf{Realised $\sigma$} & \textbf{Realised mean} & \textbf{Exc. kurtosis} & \textbf{Theoretical} & \textbf{Zero frac.} \\
+\midrule
+Gaussian & 0.999 & -0.000 & -0.007 & 0.000 & 0.000 \\
+Uniform & 1.000 & -0.001 & -1.199 & -1.200 & 0.000 \\
+Rademacher & 1.000 & 0.001 & -2.000 & -2.000 & 0.000 \\
+Laplacian & 1.001 & 0.001 & 3.061 & 3.000 & 0.000 \\
+Student-$t$ & 1.000 & -0.000 & 1.714 & 6.000 & 0.000 \\
+Sparse impulse & 0.998 & 0.001 & 17.096 & 17.000 & 0.950 \\
+Structured LF & 1.000 & 0.000 & 0.331 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize{Measured on a $256\times3\times32\times32$ draw at target $\sigma=1.0$; theoretical excess kurtosis is the unclipped value. Student-$t$ departs because the $\pm4\sigma$ clip removes the tail mass that generates it, and the clipped value is the one used throughout this chapter. Structured low-frequency noise shows a smaller residual, consistent with a single draw of spatially correlated noise having fewer effective independent samples than an i.i.d.\ family of the same size.}
+\end{table}

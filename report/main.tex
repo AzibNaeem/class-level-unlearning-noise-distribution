@@ -1,0 +1,92 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage[numbers,sort&compress]{natbib}
+
+\setstretch{1.15}
+\setlength{\parskip}{4pt}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}{../experiments/figures/}}
+
+% Figures are generated from the run records by scripts/build_report.py. While a stage is
+% still executing its figure does not exist yet, and the draft must still compile, so a
+% missing file is reported in place rather than aborting the build.
+\newcommand{\resultfigure}[1]{%
+  \IfFileExists{../experiments/figures/#1.pdf}%
+    {\includegraphics[width=\linewidth]{#1}}%
+    {\fbox{\parbox[c][2.4cm][c]{0.97\linewidth}{\centering\small
+      \texttt{\detokenize{#1}}\\[2pt]
+      \itshape figure pending: stage not yet complete}}}}
+
+\title{\textbf{Does the Noise Matter?}\\[4pt]
+\large Class-Level Machine Unlearning Under Different Noise Distributions}
+\author{Azib Naeem}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Noise-based class-level machine unlearning removes an entire class from a trained image
+classifier in seconds, but every published method of this kind draws its noise from a single
+distribution. This report studies whether that choice matters. Using the USI(F)R and DNF
+methods of Rizwan et al.\ as the base, the sampling distribution of the noise tensor is
+exposed as a controlled variable and swept over seven variance-matched families across three
+benchmarks and two architectures, in more than three thousand recorded runs. Evaluation
+extends beyond forget and retain accuracy to membership inference, classification-head bias
+and representation-level probes, so that genuine removal of class information can be
+separated from suppression at the output layer.
+
+Three findings follow. First, the \emph{shape} of the distribution is irrelevant: holding
+variance and independence fixed, Gaussian, uniform, Rademacher, Laplacian and Student-$t$
+noise are statistically indistinguishable, differing by at most $0.55$ percentage points of
+forget accuracy under either method. What matters instead is \emph{spatial structure} --- spatially correlated
+noise forgets significantly worse than Gaussian ($+8.16$ points, $p_{\text{holm}}=0.001$) and
+spatially concentrated noise significantly better ($-3.24$ points, $p_{\text{holm}}=0.026$)
+--- and the effect is reproduced within a single family by varying only the fraction of
+pixels perturbed. Second, the effect interacts with magnitude and is extinguished by it: at
+the largest magnitude tested all seven families converge, so magnitude, not distribution, is
+the lever that matters in practice. Third, and independently of the noise question, these
+methods do not remove the forgotten class at all. A linear probe recovers it from the frozen
+representation at $88$--$91\%$ accuracy against a $10\%$ chance level, neutralising a single
+bias vector restores up to $61\%$ forget accuracy, and fine-tuning returns the class to full
+accuracy in four to seven epochs --- about the time unlearning itself took. What the methods
+produce is a fast and reversible mask at the output layer rather than erasure, which
+materially limits the privacy claims that can be made for them.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\input{chapters/01_introduction}
+\input{chapters/02_literature_review}
+\input{chapters/03_research_gap}
+\input{chapters/04_dataset}
+\input{chapters/05_methodology}
+\input{chapters/06_experiments_results}
+\input{chapters/07_discussion}
+\input{chapters/08_conclusion}
+
+\clearpage
+\bibliographystyle{IEEEtranN}
+\bibliography{references}
+
+\end{document}

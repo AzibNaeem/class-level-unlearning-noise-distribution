@@ -1,0 +1,50 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Paired comparison of each noise family against the Gaussian baseline, pooled over magnitude (E2).}
+\label{tab:statistics_marginal}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lllrrrrrrl}
+\toprule
+\textbf{Method} & \textbf{Metric} & \textbf{Noise family} & \textbf{$n$} & \textbf{Gaussian} & \textbf{Family} & \textbf{$\Delta$} & \textbf{$r$} & \textbf{$p_{\text{holm}}$} & \textbf{Sig.} \\
+\midrule
+DNF & Test $Acc_r$ & Laplacian & 60 & 92.48 & 92.48 & -0.00 & -0.02 & 1.000 & no \\
+DNF & Test $Acc_r$ & Rademacher & 60 & 92.48 & 92.55 & 0.07 & 0.33 & 0.133 & no \\
+DNF & Test $Acc_r$ & Sparse impulse & 60 & 92.48 & 92.54 & 0.06 & 0.07 & 1.000 & no \\
+DNF & Test $Acc_r$ & Structured LF & 60 & 92.48 & 92.79 & 0.31 & 0.59 & $<$0.001 & yes \\
+DNF & Test $Acc_r$ & Student-$t$ & 60 & 92.48 & 92.50 & 0.02 & 0.01 & 1.000 & no \\
+DNF & Test $Acc_r$ & Uniform & 60 & 92.48 & 92.54 & 0.05 & 0.27 & 0.275 & no \\
+USI(F)R & Test $Acc_r$ & Laplacian & 60 & 92.73 & 92.77 & 0.04 & 0.10 & 1.000 & no \\
+USI(F)R & Test $Acc_r$ & Rademacher & 60 & 92.73 & 92.91 & 0.18 & 0.29 & 0.244 & no \\
+USI(F)R & Test $Acc_r$ & Sparse impulse & 60 & 92.73 & 92.61 & -0.12 & -0.22 & 0.521 & no \\
+USI(F)R & Test $Acc_r$ & Structured LF & 60 & 92.73 & 92.72 & -0.02 & 0.02 & 1.000 & no \\
+USI(F)R & Test $Acc_r$ & Student-$t$ & 60 & 92.73 & 92.85 & 0.12 & 0.31 & 0.213 & no \\
+USI(F)R & Test $Acc_r$ & Uniform & 60 & 92.73 & 92.77 & 0.03 & 0.08 & 1.000 & no \\
+DNF & Test $Acc_f$ & Laplacian & 60 & 5.47 & 5.00 & -0.48 & -0.33 & 0.246 & no \\
+DNF & Test $Acc_f$ & Rademacher & 60 & 5.47 & 5.96 & 0.48 & 0.23 & 0.516 & no \\
+DNF & Test $Acc_f$ & Sparse impulse & 60 & 5.47 & 2.23 & -3.24 & -0.47 & 0.026 & yes \\
+DNF & Test $Acc_f$ & Structured LF & 60 & 5.47 & 13.63 & 8.16 & 0.58 & 0.001 & yes \\
+DNF & Test $Acc_f$ & Student-$t$ & 60 & 5.47 & 5.24 & -0.24 & -0.10 & 0.570 & no \\
+DNF & Test $Acc_f$ & Uniform & 60 & 5.47 & 5.87 & 0.39 & 0.19 & 0.516 & no \\
+USI(F)R & Test $Acc_f$ & Laplacian & 60 & 2.61 & 2.64 & 0.03 & 0.17 & 1.000 & no \\
+USI(F)R & Test $Acc_f$ & Rademacher & 60 & 2.61 & 2.63 & 0.02 & 0.16 & 1.000 & no \\
+USI(F)R & Test $Acc_f$ & Sparse impulse & 60 & 2.61 & 0.97 & -1.64 & -0.23 & 1.000 & no \\
+USI(F)R & Test $Acc_f$ & Structured LF & 60 & 2.61 & 0.97 & -1.63 & -0.32 & 0.483 & no \\
+USI(F)R & Test $Acc_f$ & Student-$t$ & 60 & 2.61 & 2.78 & 0.17 & 0.06 & 1.000 & no \\
+USI(F)R & Test $Acc_f$ & Uniform & 60 & 2.61 & 2.06 & -0.55 & 0.03 & 1.000 & no \\
+DNF & $W_D$ & Laplacian & 60 & 2.21 & 2.21 & -0.00 & 0.04 & 0.774 & no \\
+DNF & $W_D$ & Rademacher & 60 & 2.21 & 2.20 & -0.01 & -0.29 & 0.164 & no \\
+DNF & $W_D$ & Sparse impulse & 60 & 2.21 & 2.17 & -0.05 & -0.42 & 0.023 & yes \\
+DNF & $W_D$ & Structured LF & 60 & 2.21 & 1.98 & -0.23 & -0.78 & $<$0.001 & yes \\
+DNF & $W_D$ & Student-$t$ & 60 & 2.21 & 2.20 & -0.01 & -0.20 & 0.351 & no \\
+DNF & $W_D$ & Uniform & 60 & 2.21 & 2.20 & -0.02 & -0.34 & 0.088 & no \\
+USI(F)R & $W_D$ & Laplacian & 60 & 2.41 & 2.40 & -0.01 & 0.05 & 1.000 & no \\
+USI(F)R & $W_D$ & Rademacher & 60 & 2.41 & 2.36 & -0.05 & -0.16 & 1.000 & no \\
+USI(F)R & $W_D$ & Sparse impulse & 60 & 2.41 & 2.52 & 0.11 & 0.54 & 0.002 & yes \\
+USI(F)R & $W_D$ & Structured LF & 60 & 2.41 & 2.55 & 0.14 & 0.65 & $<$0.001 & yes \\
+USI(F)R & $W_D$ & Student-$t$ & 60 & 2.41 & 2.39 & -0.02 & -0.10 & 1.000 & no \\
+USI(F)R & $W_D$ & Uniform & 60 & 2.41 & 2.42 & 0.01 & 0.11 & 1.000 & no \\
+\bottomrule
+\end{tabular}
+}
+\par\vspace{2pt}\footnotesize{Wilcoxon signed-rank test against the Gaussian baseline on matched (seed, forget class, magnitude) pairs, so the test addresses the family main effect rather than its effect at one magnitude; $r$ is the matched-pairs rank-biserial correlation. Holm correction is applied across the six families within each method and metric.}
+\end{table}

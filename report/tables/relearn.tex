@@ -1,0 +1,40 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Relearn time by noise family (E7).}
+\label{tab:relearn}
+\begin{tabular}{lllrrr}
+\toprule
+\textbf{Architecture} & \textbf{Method} & \textbf{Noise family} & \textbf{Relearn epochs $R_t$} & \textbf{Censored} & \textbf{Runs} \\
+\midrule
+allcnn & DNF & Gaussian & 35.7 $\pm$ 3.2 & 0\% & 3 \\
+allcnn & DNF & Laplacian & 33.3 $\pm$ 8.7 & 0\% & 3 \\
+allcnn & DNF & Rademacher & 38.3 $\pm$ 13.6 & 0\% & 3 \\
+allcnn & DNF & Sparse impulse & 38.7 $\pm$ 8.4 & 0\% & 3 \\
+allcnn & DNF & Structured LF & 34.0 $\pm$ 6.1 & 0\% & 3 \\
+allcnn & DNF & Student-$t$ & 32.7 $\pm$ 2.1 & 0\% & 3 \\
+allcnn & DNF & Uniform & 32.7 $\pm$ 2.5 & 0\% & 3 \\
+allcnn & USI(F)R & Gaussian & 34.7 $\pm$ 12.5 & 0\% & 3 \\
+allcnn & USI(F)R & Laplacian & 45.3 $\pm$ 22.5 & 0\% & 3 \\
+allcnn & USI(F)R & Rademacher & 61.0 $\pm$ 42.8 & 33\% & 3 \\
+allcnn & USI(F)R & Sparse impulse & 47.0 $\pm$ 23.3 & 0\% & 3 \\
+allcnn & USI(F)R & Structured LF & 45.0 $\pm$ 7.8 & 0\% & 3 \\
+allcnn & USI(F)R & Student-$t$ & 36.0 $\pm$ 16.1 & 0\% & 3 \\
+allcnn & USI(F)R & Uniform & 31.3 $\pm$ 11.2 & 0\% & 3 \\
+resnet18 & DNF & Gaussian & 6.7 $\pm$ 0.6 & 0\% & 3 \\
+resnet18 & DNF & Laplacian & 7.3 $\pm$ 0.6 & 0\% & 3 \\
+resnet18 & DNF & Rademacher & 6.7 $\pm$ 0.6 & 0\% & 3 \\
+resnet18 & DNF & Sparse impulse & 4.7 $\pm$ 0.6 & 0\% & 3 \\
+resnet18 & DNF & Structured LF & 4.7 $\pm$ 0.6 & 0\% & 3 \\
+resnet18 & DNF & Student-$t$ & 7.0 $\pm$ 1.0 & 0\% & 3 \\
+resnet18 & DNF & Uniform & 6.3 $\pm$ 0.6 & 0\% & 3 \\
+resnet18 & USI(F)R & Gaussian & 4.0 $\pm$ 0.0 & 0\% & 3 \\
+resnet18 & USI(F)R & Laplacian & 4.7 $\pm$ 1.2 & 0\% & 3 \\
+resnet18 & USI(F)R & Rademacher & 4.3 $\pm$ 0.6 & 0\% & 3 \\
+resnet18 & USI(F)R & Sparse impulse & 4.0 $\pm$ 0.0 & 0\% & 3 \\
+resnet18 & USI(F)R & Structured LF & 4.3 $\pm$ 0.6 & 0\% & 3 \\
+resnet18 & USI(F)R & Student-$t$ & 4.3 $\pm$ 0.6 & 0\% & 3 \\
+resnet18 & USI(F)R & Uniform & 4.7 $\pm$ 0.6 & 0\% & 3 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize{Epochs of fine-tuning on the forget data needed to regain the original model's forget accuracy, right-censored at 110 epochs. A censored entry is shown as $>$110, matching how the reference paper reports its own ceiling.}
+\end{table}

@@ -1,0 +1,56 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Cross-dataset generalisation (E5)}
+\label{tab:cross_dataset}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lrllrrrr}
+\toprule
+\textbf{Dataset} & \textbf{$|\mathcal{Y}_f|$} & \textbf{Method} & \textbf{Noise family} & \textbf{$n$} & \textbf{Test $Acc_f$ (\%)} & \textbf{Test $Acc_r$ (\%)} & \textbf{$\Delta Acc_r$} \\
+\midrule
+CIFAR-100 & 20 & DNF & Gaussian & 5 & 0.70 & 52.99 & 24.76 \\
+CIFAR-100 & 20 & DNF & Laplacian & 4 & 0.46 & 52.42 & 25.28 \\
+CIFAR-100 & 20 & DNF & Rademacher & 5 & 0.64 & 52.70 & 25.05 \\
+CIFAR-100 & 20 & DNF & Sparse impulse & 4 & 0.32 & 52.31 & 25.39 \\
+CIFAR-100 & 20 & DNF & Structured LF & 4 & 0.90 & 52.95 & 24.74 \\
+CIFAR-100 & 20 & DNF & Student-$t$ & 4 & 0.45 & 53.08 & 24.62 \\
+CIFAR-100 & 20 & DNF & Uniform & 5 & 0.67 & 52.71 & 25.04 \\
+CIFAR-100 & 20 & USI(F)R & Gaussian & 5 & 0.86 & 52.00 & 25.75 \\
+CIFAR-100 & 20 & USI(F)R & Laplacian & 4 & 0.36 & 52.08 & 25.62 \\
+CIFAR-100 & 20 & USI(F)R & Rademacher & 5 & 0.60 & 52.36 & 25.39 \\
+CIFAR-100 & 20 & USI(F)R & Sparse impulse & 4 & 0.41 & 52.56 & 25.14 \\
+CIFAR-100 & 20 & USI(F)R & Structured LF & 4 & 0.41 & 52.52 & 25.18 \\
+CIFAR-100 & 20 & USI(F)R & Student-$t$ & 4 & 0.47 & 52.81 & 24.88 \\
+CIFAR-100 & 20 & USI(F)R & Uniform & 5 & 0.58 & 52.74 & 25.01 \\
+Fashion-MNIST & 1 & DNF & Gaussian & 6 & 0.00 & 93.24 & 1.65 \\
+Fashion-MNIST & 1 & DNF & Laplacian & 6 & 0.00 & 93.30 & 1.59 \\
+Fashion-MNIST & 1 & DNF & Rademacher & 6 & 0.00 & 93.33 & 1.56 \\
+Fashion-MNIST & 1 & DNF & Sparse impulse & 6 & 0.23 & 93.58 & 1.31 \\
+Fashion-MNIST & 1 & DNF & Structured LF & 6 & 0.10 & 93.69 & 1.20 \\
+Fashion-MNIST & 1 & DNF & Student-$t$ & 6 & 0.00 & 93.39 & 1.50 \\
+Fashion-MNIST & 1 & DNF & Uniform & 6 & 0.03 & 93.31 & 1.58 \\
+Fashion-MNIST & 1 & USI(F)R & Gaussian & 6 & 0.00 & 93.36 & 1.53 \\
+Fashion-MNIST & 1 & USI(F)R & Laplacian & 6 & 0.00 & 93.25 & 1.64 \\
+Fashion-MNIST & 1 & USI(F)R & Rademacher & 6 & 0.00 & 93.42 & 1.47 \\
+Fashion-MNIST & 1 & USI(F)R & Sparse impulse & 6 & 0.00 & 93.18 & 1.71 \\
+Fashion-MNIST & 1 & USI(F)R & Structured LF & 6 & 0.00 & 93.39 & 1.50 \\
+Fashion-MNIST & 1 & USI(F)R & Student-$t$ & 6 & 0.02 & 93.33 & 1.56 \\
+Fashion-MNIST & 1 & USI(F)R & Uniform & 6 & 0.00 & 93.40 & 1.49 \\
+Fashion-MNIST & 6 & DNF & Gaussian & 6 & 24.07 & 98.38 & -1.69 \\
+Fashion-MNIST & 6 & DNF & Laplacian & 6 & 21.75 & 98.36 & -1.67 \\
+Fashion-MNIST & 6 & DNF & Rademacher & 6 & 26.58 & 98.40 & -1.71 \\
+Fashion-MNIST & 6 & DNF & Sparse impulse & 6 & 19.46 & 97.78 & -1.09 \\
+Fashion-MNIST & 6 & DNF & Structured LF & 6 & 25.29 & 98.40 & -1.71 \\
+Fashion-MNIST & 6 & DNF & Student-$t$ & 6 & 21.53 & 98.42 & -1.73 \\
+Fashion-MNIST & 6 & DNF & Uniform & 6 & 23.13 & 98.56 & -1.87 \\
+Fashion-MNIST & 6 & USI(F)R & Gaussian & 6 & 9.49 & 98.38 & -1.69 \\
+Fashion-MNIST & 6 & USI(F)R & Laplacian & 6 & 8.15 & 98.16 & -1.47 \\
+Fashion-MNIST & 6 & USI(F)R & Rademacher & 6 & 8.66 & 98.45 & -1.76 \\
+Fashion-MNIST & 6 & USI(F)R & Sparse impulse & 6 & 6.77 & 98.37 & -1.67 \\
+Fashion-MNIST & 6 & USI(F)R & Structured LF & 6 & 4.26 & 98.31 & -1.62 \\
+Fashion-MNIST & 6 & USI(F)R & Student-$t$ & 6 & 9.65 & 98.34 & -1.65 \\
+Fashion-MNIST & 6 & USI(F)R & Uniform & 6 & 9.80 & 98.40 & -1.71 \\
+\bottomrule
+\end{tabular}
+}
+\par\vspace{2pt}\footnotesize{ResNet-18 at the calibrated operating point of each dataset. Each cell is a mean over two seeds and three disjoint forget-class subsets, so a complete cell holds six runs; $n$ reports how many are present. 230 of 252 planned runs are included. $\Delta Acc_r$ is the test-split retain accuracy of the original model minus that of the unlearned model, so a larger value is a larger loss of utility on the classes that were kept.}
+\end{table}

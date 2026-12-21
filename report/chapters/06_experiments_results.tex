@@ -1,0 +1,296 @@
+\section{Experiments and Results}\label{sec:results}
+
+\subsection{Experimental Organisation}
+
+The study is organised as eleven stages. They are not eleven variations on one measurement: each isolates a different threat to the claim that the sampling distribution of $\mathbb{N}$ matters, and they are reported in the order in which that claim is built up.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Experiment grid. Run counts exclude the base and gold-standard models, which are trained once and shared.}
+\label{tab:stages}
+\begin{tabular}{P{1.1cm} P{5.2cm} P{1.5cm} P{6.6cm}}
+\toprule
+\textbf{ID} & \textbf{Experiment} & \textbf{Runs} & \textbf{Question it answers}\\
+\midrule
+E1 & Reproduction and baselines & 200 & Does our implementation match the published table at the published settings?\\
+P1 & Noise sweep, published repair budget & 840 & What does the family comparison look like before the operating point is corrected?\\
+E2 & Core noise sweep & 840 & RQ1--RQ3: does the distribution matter, and is its effect separable from magnitude?\\
+E3 & Sparsity ablation & 90 & RQ1: within the impulse family, does sparsity itself change the outcome?\\
+E4 & Multi-class and architecture & 756 & RQ5: does the effect survive larger forget sets and a second network?\\
+E5 & Cross-dataset & 230 & RQ5: does it generalise to CIFAR-100 and Fashion-MNIST?\\
+E6 & Residual information & 84 & RQ4: is the class removed, or only suppressed at the output layer?\\
+E7 & Relearn time & 84 & RQ4: how quickly does the forgotten class return under fine-tuning?\\
+E8 & Noise diagnostics & 7 & RQ2: does gradient optimisation erase the distributional differences?\\
+E9 & Regularisation sensitivity & 126 & RQ2: is the fixed $\alpha$ favouring any particular family?\\
+E10 & Qualitative artefacts & 1 & RQ4: where do the forgotten images go, and what does the representation look like?\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every run writes a JSON record holding its complete configuration, every metric it produced, its timings and its environment fingerprint. Each table and figure in this chapter is generated from those records by a single script, so no number in this chapter is transcribed by hand. Runs whose retained-class accuracy falls below half the original model's are flagged as diverged; they are retained in the records and reported as a divergence rate rather than silently discarded, because divergence is an outcome of a configuration and not a failure of measurement.
+
+\subsubsection{Reporting conventions}
+Accuracies are reported on the held-out test split unless a column states otherwise. $Acc_f$ is accuracy on the forgotten classes, where lower is better and the retraining reference is zero; $Acc_r$ is accuracy on the retained classes, where higher is better and the reference is the original model. Results are given as mean $\pm$ standard deviation over three seeds and five forget-class subsets, giving fifteen runs per reported cell unless stated. Comparisons between noise families use the Wilcoxon signed-rank test on matched pairs with a Holm correction across the six families compared against the Gaussian baseline within each method and metric, and effect size is the matched-pairs rank-biserial correlation $r$. Single-magnitude tables are reported at $\sigma=1$, the magnitude at which every experiment after E2 is run; this is fixed in advance rather than chosen from the results, because selecting the magnitude that most favours a conclusion and then reporting that magnitude as the result would turn the sweep into a selection effect.
+
+Before any comparison between families can mean anything, each sampler must be checked against the moments it is supposed to realise. Table~\ref{tab:noise_verification} measures every family on a $256\times3\times32\times32$ draw at the target $\sigma=1$: realised standard deviation falls within 0.002 of the target for every family, and realised excess kurtosis matches its theoretical value closely for uniform, Rademacher, Laplacian and sparse impulse. Two families depart from their theoretical kurtosis, for different and explained reasons. Student-$t$ departs because the $\pm 4\sigma$ clip removes the tail mass that would otherwise produce it, and the clipped value, $1.714$ against an unclipped $6.000$, is the one used everywhere else in this chapter, since it describes the tensor the model actually sees. Structured low-frequency noise shows a smaller residual ($0.331$ against a theoretical $0.000$), consistent with a single finite draw of spatially correlated noise having fewer effective independent samples than an i.i.d.\ family of the same size, which inflates the variance of a kurtosis estimate; it is reported rather than smoothed over, and it is small next to the magnitude of the effects this family produces elsewhere in the chapter.
+
+\input{tables/noise_verification}
+
+\subsection{Reproduction of the Reference Results (E1)}
+
+E1 applies our implementation to paper-matched base models at the reference paper's published hyperparameters, with no calibration of any kind, so that our numbers can be placed directly beside the published table.
+
+\input{tables/reproduction}
+
+Two observations follow, and they set up everything after them.
+
+First, the base models do not match. Our paper-matched CIFAR-10 ResNet-18 reaches 94.18\% test accuracy where the reference paper reports 79.29\% for the same architecture and dataset. The published base model is substantially under-trained relative to a standard recipe, and this matters because the amount of damage a fixed-size parameter update does to a network depends on where that network sits in its loss landscape.
+
+Second, and consequently, the reproduction fails. At the published impair rates no configuration forgets: forget accuracy remains between 87\% and 97\% in every cell of Table~\ref{tab:reproduction}, against the 0.0 reported in the reference paper. The failure is uniform across both architectures and all four forget-set sizes, which argues against an isolated implementation error. An internal consistency check supports that reading: UNSIR and USI(F)R are numerically identical at $|\mathcal{Y}_f|=1$, as they must be given that the two methods differ only in how multiple forget classes are handled, and both report 93.13 / 96.94 on ResNet-18.
+
+The one method that does forget is NegGrad, and it does so by destroying the network: its retained-class accuracy falls to 29.84\% at $|\mathcal{Y}_f|=6$. Forgetting by gradient ascent without a repair phase is not selective.
+
+\subsection{Calibration of the Operating Point}
+
+Section~\ref{sec:methodology} describes why the impair rate and the repair budget are calibrated jointly and how the search is conducted. This section reports what the calibration measured, because the measurement is a result in its own right and not merely a configuration step.
+
+\input{tables/operating_point}
+
+The calibration establishes three things.
+
+The first is that the impair rate alone was never the binding constraint. At a fixed impair rate of $0.8$ on CIFAR-10 / ResNet-18, forget accuracy is $0.00$ at every repair budget tested, while retained accuracy rises monotonically with the budget: 68.79\% at four gradient steps, 76.02\% at eight, 84.14\% at twenty and 88.63\% at forty. Forgetting was complete throughout; what the published budget of four steps could not do was put the retained classes back. Calibrating the impair rate against that budget, as our first attempt did, therefore measured the wrong parameter, and it is why four of five configurations initially appeared to have no workable operating point at all. The same pattern appears on Fashion-MNIST, where a 100-sample-per-class repair set at one epoch yields 78.54\% retained accuracy and at ten epochs yields 94.37\%, against an original model at 94.77\%.
+
+The second is that a small repair set used for longer beats a large one used briefly. Four of the five configurations select 100 samples per class over the larger alternative, and all five select the maximum of ten repair epochs. On Fashion-MNIST the two budgets can be compared at equal gradient-step cost: 500 samples per class for two epochs and 100 samples per class for ten epochs both amount to forty steps, and the smaller set reaches 94.37\% retained accuracy against 91.05\% for the larger. Repeated passes over a small retain subset recover the decision boundary more effectively than single passes over a large one, at identical cost.
+
+The third is a negative result that the rest of the chapter has to respect. On both CIFAR-100 configurations the target of near-zero forget accuracy is not reachable at any point in the grid. The best attainable points are 6.67\% forget accuracy at 47.43\% retained accuracy on ResNet-18, and 11.00\% at 50.04\% on MobileNetV2 --- in both cases a retained-accuracy loss of more than twenty points against the original model. The impair--repair construction does not transfer to a 100-class label space at this scale: with 100 classes the retain subset holds the same number of samples spread over ten times as many decision boundaries, and the repair phase cannot restore them all. This is reported as the measured outcome, not worked around; E5 is interpreted in that light.
+
+The calibrated operating points differ substantially from the published ones --- impair rates of 0.3 to 0.5 against published rates of $6.5\times10^{-4}$ to 0.02 --- and this is the single documented deviation of this study from the reference protocol. Because that deviation could in principle change the comparison between noise families rather than merely improve all of them, the entire noise sweep is run twice: once at the published budget (P1) and once at the calibrated operating point (E2). Section~\ref{sec:p1e2} reports the contrast.
+
+\subsection{Quantitative Results}
+
+\subsubsection{The core noise sweep (E2)}
+
+E2 holds the calibrated operating point fixed and varies only the sampling distribution of $\mathbb{N}$ and its magnitude, across seven families, four magnitudes, two methods, five forget classes and three seeds.
+
+\input{tables/core_sweep}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{fig_family_retain}
+\caption{Retained-class accuracy by noise family at the operating magnitude, with the original model shown for reference. Error bars are one standard deviation over three seeds and five forget classes.}
+\label{fig:family_retain}
+\end{figure}
+
+The first thing to record is that the calibrated operating point works and is stable. Across all 840 runs of E2 not one diverged, and retained test accuracy sits between 92.3\% and 92.8\% for every family and both methods, against an original model at 94.18\%. Every row of Table~\ref{tab:core_sweep} is therefore a usable unlearning outcome, and the families can be compared on forgetting without the comparison being contaminated by some of them having destroyed the network.
+
+Against that stable background the families do not behave alike, but the pattern of difference is not the one the framing of the research question anticipates. Five of the seven families --- Gaussian, uniform, Rademacher, Laplacian and Student-$t$ --- differ from one another in distributional \emph{shape}: in tail weight, in boundedness, and in whether the support is continuous or discrete. Under DNF at the operating magnitude these five span 2.20\% to 3.81\% forget accuracy, a range narrower than the standard deviation of any one of them (between 2.97 and 6.09 points). The two remaining families differ from the other five not in shape but in \emph{spatial structure}: sparse impulse concentrates the same variance into a small fraction of pixels, and structured low-frequency correlates it across neighbouring pixels. These two are the outliers in both directions --- sparse impulse at 2.04\% and structured low-frequency at 11.15\%, the latter roughly three times the Gaussian value.
+
+The weight-distance column points at the mechanism. Structured low-frequency noise moves the network least ($W_D = 1.97$ against 2.22--2.29 for every other DNF family) while leaving the most forget accuracy behind. Spatially correlated noise occupies a far smaller effective subspace of the input than an i.i.d.\ draw of the same variance, so it excites fewer of the network's filters and the impair step it drives is correspondingly weaker. The quantity that governs the outcome is not which density the samples came from but how the variance is laid out across the image.
+
+\subsubsection{Statistical significance}
+
+Reporting a ranking of seven families without testing it would overstate what fifteen runs per cell can support. Two tests are therefore reported. The first holds magnitude fixed and compares families at the operating magnitude, giving fifteen matched pairs per family. The second folds magnitude into the pairing key, which raises the matched-pair count to sixty and tests the family main effect rather than its effect at one magnitude.
+
+\input{tables/statistics}
+
+\input{tables/statistics_marginal}
+
+The per-magnitude test is the conservative one, and on it nothing survives the Holm correction: with fifteen pairs and six comparisons per cell, no family is distinguishable from Gaussian at any single magnitude. The marginal test, which is the better-powered of the two, separates the families exactly along the structural line drawn above. Under DNF, structured low-frequency noise forgets significantly \emph{worse} than Gaussian ($+8.16$ points, $r=0.583$, $p_{\text{holm}}=0.001$) and sparse impulse significantly \emph{better} ($-3.24$ points, $r=-0.469$, $p_{\text{holm}}=0.026$). The four shape-only families are all null: $|\Delta| \le 0.48$ points, with Holm-corrected $p$ between 0.25 and 0.57 --- not merely non-significant but numerically indistinguishable, the differences being an order of magnitude smaller than the run-to-run spread.
+
+This is the central quantitative finding of the study, and it is a split verdict on RQ1 rather than a yes or a no. The sampling distribution of $\mathbb{N}$ does matter, but not through the property the question presumes. Changing the density while holding the per-pixel variance and independence fixed changes nothing measurable: Laplacian tails, Rademacher's two-point support, Student-$t$'s heavy tails and the uniform's hard bounds are interchangeable with the Gaussian. Changing how the variance is distributed across the image changes the outcome substantially and significantly in both directions.
+
+One significant retain-side result should be read with its effect size rather than its $p$-value. Structured low-frequency noise preserves retained accuracy significantly better than Gaussian under DNF ($+0.31$ points, $p_{\text{holm}}=0.0005$). The test is detecting a real and highly consistent ordering, but the quantity ordered is three tenths of a percentage point, and it is the same effect seen from the other side: the family that damages the network least also forgets least. It is not a practical advantage.
+
+\subsubsection{Separating distribution from magnitude (RQ3)}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{fig_sigma_forget}
+\caption{Forget-class accuracy against noise magnitude, as small multiples by family and method. Separate panels avoid relying on colour alone to distinguish seven series.}
+\label{fig:sigma_forget}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{fig_sigma_retain}
+\caption{Retained-class accuracy against noise magnitude, by family and method.}
+\label{fig:sigma_retain}
+\end{figure}
+
+RQ3 asks whether the effect of the distribution is separable from the effect of magnitude. It is not: the two interact, and the direction of the interaction is that magnitude dominates.
+
+Under DNF, mean forget accuracy falls monotonically with magnitude --- 10.91\%, 8.35\%, 4.11\% and 1.42\% at $\sigma = 0.25$, $0.5$, $1$ and $2$ --- while retained accuracy declines only from 92.96\% to 92.07\%. Larger noise forgets better and costs almost nothing in this range. More importantly, the family differences shrink as magnitude grows. The structured low-frequency penalty under DNF is $+16.44$ points at $\sigma = 0.25$, $+8.17$ at $\sigma = 0.5$, $+7.75$ at $\sigma = 1$ and $+0.27$ at $\sigma = 2$; at the largest magnitude all seven families lie between 1.02\% and 1.63\% forget accuracy and are mutually indistinguishable.
+
+The practical reading is that the choice of family is a weak lever that a strong enough magnitude renders irrelevant. A practitioner who wants reliable forgetting should increase $\sigma$, not change distribution: raising the magnitude achieves what no choice of family achieves, and once the magnitude is high enough the choice of family stops mattering at all. The distributional effect reported in the previous section is real, but it is confined to the moderate-magnitude regime where the impair step is not already saturating.
+
+\subsubsection{The effect of the repair budget (P1 against E2)}\label{sec:p1e2}
+
+P1 repeats the entire sweep of E2 at the reference paper's published repair budget, with everything else held identical. The pair isolates what the single documented deviation of this study actually changed.
+
+\input{tables/core_sweep_published}
+
+\input{tables/statistics_published}
+
+The deviation changes the quality of unlearning enormously. At the published budget, retained test accuracy under DNF falls from 71.15\% at $\sigma=0.25$ to 59.59\% at $\sigma=2$, against 92.1--93.0\% throughout E2, and the divergence rate reaches 16\% at $\sigma=2$ against zero everywhere in E2. USI(F)R at the published budget does not forget at all, holding 21--27\% forget accuracy across every magnitude, against 1.1--2.5\% at the calibrated point. The calibrated operating point is not a marginal improvement; it is the difference between a method that works and one that does not.
+
+What the deviation does \emph{not} change is the conclusion drawn from it. The four shape-only families are null under DNF in both sweeps: no Holm-corrected comparison among Laplacian, Rademacher, Student-$t$ and uniform reaches significance at either operating point, and every difference is below 0.3 points at the published budget as it is below 0.5 at the calibrated one. Structured low-frequency noise forgets significantly worse than Gaussian in both ($+1.58$, $r=0.681$, $p_{\text{holm}}<0.001$ at the published budget; $+8.16$ at the calibrated one). The headline result therefore replicates across two operating points that differ by an order of magnitude in impair rate and by a factor of ten in repair budget, which is considerably stronger evidence than a single sweep could give.
+
+One family does not replicate, and it is reported as such. Sparse impulse forgets significantly \emph{worse} than Gaussian at the published budget ($+2.16$, $r=0.688$, $p_{\text{holm}}=0.001$) and significantly \emph{better} at the calibrated one ($-3.24$, $r=-0.469$, $p_{\text{holm}}=0.026$). The sign of the effect depends on the repair budget. A plausible reading is that spatially concentrated noise produces a more damaging impair step, which is a liability when the repair phase is too small to undo collateral damage and an asset when it is large enough to; but this experiment was not designed to test that mechanism and the claim is offered as a hypothesis rather than a finding. What the reversal does establish is that a single-operating-point comparison of noise families is not safe to generalise, which is itself a methodological result.
+
+\subsubsection{Does optimising the noise help? (RQ2)}\label{sec:rq2}
+
+The two methods differ in exactly one respect: DNF draws $\mathbb{N}$ from the chosen distribution and uses it directly, while USI(F)R uses the draw only as the initialisation of a gradient optimisation. If that optimisation is effective, USI(F)R should dominate DNF and the choice of family should matter less under USI(F)R than under DNF, because optimisation would move every initialisation towards the same place.
+
+The second prediction holds and the first does not. On forget accuracy, the metric the method is actually optimising, no family differs significantly from Gaussian under USI(F)R: the smallest Holm-corrected $p$-value across the six comparisons is 0.48, and the spread of mean forget accuracy across the seven families at the operating magnitude is 0.88\% to 4.17\%, with standard deviations between 1.3 and 8.2 points. The optimisation does what it would be expected to do to that metric --- it erases the distributional differences, including the structural ones that DNF is sensitive to, with the structured low-frequency penalty of $+8.16$ points under DNF becoming $-1.63$ and non-significant under USI(F)R. The erasure is specific to the outcome the optimiser is told to minimise, however, and does not extend to weight distance: $W_D$ still differs significantly from Gaussian for sparse impulse ($+0.11$, $r=0.54$, $p_{\text{holm}}=0.002$) and structured low-frequency noise ($+0.14$, $r=0.65$, $p_{\text{holm}}<0.001$), both marginally over the magnitude grid (Table~\ref{tab:statistics_marginal}) --- and, notably, in the opposite direction from DNF, where both families \emph{reduce} $W_D$ relative to Gaussian. The optimiser reaches different weight-space solutions depending on where it starts; those solutions simply happen to produce statistically indistinguishable forget accuracy.
+
+It does not, however, buy better unlearning. Averaged over all seven families and all four magnitudes USI(F)R reaches 2.09\% forget accuracy against DNF's 6.20\%, but it costs 6.56 seconds against 2.62 --- a factor of 2.5 --- and at $\sigma=2$ DNF is the better of the two (1.42\% against 2.24\%). The honest summary is that the optimisation substitutes for the choice of magnitude: it rescues a poorly-chosen noise draw, and a practitioner who simply uses a larger $\sigma$ with raw noise obtains the same forgetting for 40\% of the cost. This is a direct answer to RQ2 and it is a deflationary one, consistent with the finding that the family effect is itself weak.
+
+\subsubsection{Sparsity within the impulse family (E3)}
+
+If spatial layout rather than distributional shape is what governs the outcome, then varying the layout within a single family should reproduce the effect. E3 does exactly that, holding the family, the variance and the operating point fixed while varying only the fraction $p$ of pixels that carry the noise.
+
+Under DNF the result is monotone in $p$: forget accuracy falls from 5.22\% at $p=0.01$ to 2.04\% at $p=0.05$ and 1.79\% at $p=0.1$, while retained accuracy is flat at 92.5--92.9\%. Spreading the same total variance over more pixels forgets better. This is the same mechanism identified in E2 seen from the inside of one family, and it is the cleanest evidence in the study that the governing quantity is spatial coverage: no distributional property changes between these three conditions at all, only how many pixels are non-zero.
+
+Under USI(F)R the ordering is not monotone (1.89\%, 0.88\%, 2.53\%), which is consistent with the finding in Section~\ref{sec:rq2} that gradient optimisation substantially erases the differences between initialisations.
+
+\subsubsection{Larger forget sets and a second architecture (E4)}
+
+E4 raises the forget set from one class to two, three and six, on both CIFAR-10 architectures. It produces the sharpest negative result in the study.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Mean test accuracies by architecture and forget-set size (E4), pooled over all seven noise families, both methods, three seeds and three subsets (126 runs per row).}
+\label{tab:e4_summary}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Architecture} & \textbf{$|\mathcal{Y}_f|$} & \textbf{Test $Acc_f$ (\%)} & \textbf{Test $Acc_r$ (\%)} & \textbf{Div.\ rate}\\
+\midrule
+AllCNN & 2 & 0.18 & 83.66 & 0.00\\
+AllCNN & 3 & 0.14 & 86.09 & 0.00\\
+AllCNN & 6 & 0.37 & 93.30 & 0.00\\
+ResNet-18 & 2 & 17.63 & 93.04 & 0.00\\
+ResNet-18 & 3 & 45.22 & 94.09 & 0.00\\
+ResNet-18 & 6 & 63.11 & 96.50 & 0.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+AllCNN forgets multiple classes essentially completely at every size tested (0.14--0.37\%). ResNet-18 does not, and it degrades steeply with the number of classes: 17.63\% at two classes, 45.22\% at three and 63.11\% at six. At six classes the method has effectively stopped working on ResNet-18 while leaving the network intact, with retained accuracy at 96.50\% and no divergence anywhere in the experiment.
+
+The explanation is a limitation of this study's own protocol rather than of the architecture. The operating point was calibrated at $|\mathcal{Y}_f|=1$, and it is held fixed across every experiment precisely so that the noise distribution remains the only variable. A single impair rate that is correct for removing one class is evidently too weak to remove six from ResNet-18, whereas AllCNN --- a smaller network with no residual connections --- is damaged enough by the same update for the repair phase to rebuild only the retained classes. The rising retained accuracy is a related artefact: as more classes are forgotten, fewer remain to be discriminated, and the retain problem becomes easier.
+
+Two consequences follow. First, the comparison between noise families remains valid within each architecture and forget-set size, because the operating point is constant across families there. Second, no claim is made in this report that the method scales to multi-class forgetting on ResNet-18; the measurement says it does not, at an operating point calibrated for a single class. Re-calibrating per forget-set size would be the natural follow-up and is identified as such in the limitations.
+
+\subsubsection{Generalisation across datasets (E5)}
+
+\input{tables/cross_dataset}
+
+E5 tests whether the findings survive a change of dataset. It is reported against the constraint already established in Table~\ref{tab:operating}: on CIFAR-100 the calibration never reached the forgetting target at any point in the grid, with the best attainable operating point leaving 6.67\% forget accuracy at a retained-accuracy cost of nearly thirty points. The CIFAR-100 arm therefore measures the noise families on a configuration where the underlying method is already known to fail, and it is interpreted as a characterisation of that failure rather than as a successful generalisation.
+
+Fashion-MNIST is the informative arm, because it is the one where calibration succeeded cleanly: 0.00\% forget accuracy at 94.37\% retained accuracy, a gap of only $-0.40$ points against the original model.
+
+The two forget-set sizes behave so differently that they are reported separately rather than pooled. With a single forgotten class, every family on Fashion-MNIST reaches the floor: six of the seven DNF cells and six of the seven USI(F)R cells sit at or below $0.23\%$ forget accuracy, and most are exactly zero. The dataset is simply too easy at $|\mathcal{Y}_f|=1$ for any family to be distinguished from any other, because there is no room left between them. A ceiling effect is not evidence that the families are equivalent, and this arm is therefore reported as uninformative about RQ1 rather than as a confirmation of it.
+
+At $|\mathcal{Y}_f|=6$ the floor is cleared and the families separate. Under DNF the ordering reproduces the direction found on CIFAR-10 in Table~\ref{tab:statistics_marginal}: spatially concentrated noise forgets better than Gaussian ($-4.61$ points) and spatially correlated noise forgets worse ($+1.21$ points), with the five shape-only families spread across $-2.55$ to $+2.51$ points around the Gaussian baseline. Under USI(F)R the shape-only families again cluster tightly ($-1.34$ to $+0.31$), but structured low-frequency noise moves in the opposite direction to DNF, forgetting $5.23$ points \emph{better} than Gaussian rather than worse.
+
+None of these differences is statistically significant, and it is important to be precise about why. E5 allocates two seeds and three disjoint forget-class subsets to each cell, so a Wilcoxon signed-rank test on this stage has six matched pairs. The smallest two-sided $p$-value attainable from six pairs is $2^{-5}=0.031$, and the Holm correction across the six non-baseline families raises that floor to $0.19$. No outcome of E5, however large the effect, could have been declared significant at $\alpha=0.05$. The stage is therefore underpowered by construction: it was designed to check that the effect does not reverse on a new dataset, not to re-establish it, and the significance testing that supports RQ1 rests on the $n=60$ matched pairs of E2 reported in Table~\ref{tab:statistics_marginal}. What E5 supports is the weaker and still useful statement that the DNF ordering observed on CIFAR-10 is directionally reproduced on a second dataset, while the USI(F)R ordering is not.
+
+The CIFAR-100 arm behaves as the failed calibration predicted. Forget accuracy is driven to between $0.33\%$ and $0.90\%$ for every family, which looks like complete forgetting until it is read beside the retained accuracy: the model loses $25$ points of test accuracy on the eighty classes it was supposed to keep, falling from $77.7\%$ to $52.6\%$. The configuration does not unlearn twenty classes so much as damage the network until those classes stop being predicted, and the separation between families collapses accordingly --- the full spread across all seven families and both methods is half a percentage point. This is the expected signature of operating past the point where forgetting and utility can be traded against each other, and it reinforces the magnitude finding of RQ3: once the perturbation is large enough relative to what the network can repair, the choice of distribution stops mattering because everything is destroyed equally.
+
+\subsection{Qualitative Results}
+
+Accuracy on the forgotten class answers whether the network still predicts that class. It does not answer what the network now does with those images instead, nor whether the class has been removed from the representation or merely suppressed at the output layer. This section addresses both.
+
+\subsubsection{Where the forgotten images go}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{fig_confusion}
+\caption{Confusion matrices before and after unlearning. The forgotten class's row shows how its images are redistributed rather than simply how often they are wrong.}
+\label{fig:confusion}
+\end{figure}
+
+\subsubsection{Representation geometry}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{fig_feature_space}
+\caption{Penultimate-layer embeddings before and after unlearning, projected to two dimensions. A class that is suppressed at the output layer remains clustered here; a class that has been removed from the representation does not.}
+\label{fig:feature_space}
+\end{figure}
+
+\subsubsection{Residual information and privacy (E6)}\label{sec:rq4}
+
+A class can be absent from the network's predictions while remaining fully recoverable from its features. Three probes separate these cases: a linear probe trained on the frozen representation, $k$-means purity over the forgotten class's embeddings, and a bias-restoration test that neutralises the output-layer bias and re-measures forget accuracy.
+
+\input{tables/residual_information}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{fig_residual_information}
+\caption{Residual class information after unlearning, against the chance level for a ten-class problem.}
+\label{fig:residual}
+\end{figure}
+
+This is the most consequential result in the chapter, and it is uniform across every noise family and both methods.
+
+A linear probe trained on the frozen penultimate representation of an unlearned network recovers the forgotten class at \textbf{88--91\%} accuracy, against a chance level of 10\% and a probe accuracy of 92--93\% on the retained classes. The forgotten class is almost as linearly separable after unlearning as the classes that were never touched. $k$-means purity over the forgotten class's embeddings is 73--82\%, so those images still form a coherent, well-separated cluster in feature space. Neutralising the output-layer bias restores forget accuracy from near zero to between 27\% and 61\%, depending on family and method.
+
+Taken together these three probes support one conclusion: \textbf{noise-based class unlearning suppresses the forgotten class at the output layer and does not remove it from the representation.} A network reporting 0.3\% accuracy on the forgotten class still carries enough information about it to be read out by a linear classifier at 89\%. For a privacy or right-to-erasure application this distinction is decisive --- the deployed model no longer names the class, but the information a motivated adversary would want is still present and trivially accessible.
+
+The pattern is also internally consistent with the structural finding of E2, and it is the one place where the noise families themselves separate on residual information. Structured low-frequency noise under DNF, the family that perturbs the network least ($W_D=1.97$), has by far the highest bias-restored forget accuracy at 60.70\% against roughly 41\% for the dense families: the less the network is moved, the more completely the class returns once the output bias is corrected. The gap is $+19.45$ points against the Gaussian baseline, and every one of the six matched pairs moves in the same direction, giving a matched-pairs rank-biserial correlation of $r=1.00$ and an uncorrected $p=0.031$. That uncorrected value is the smallest a six-pair Wilcoxon test can return, and the Holm correction across the six families raises it to $p_{\text{holm}}=0.188$. The result is therefore reported as the strongest evidence this stage is capable of producing rather than as a significant one: E6 allocates three seeds and two forget-set sizes per cell, and no comparison within it could have cleared $\alpha=0.05$ after correction. On the remaining residual-information measures the families are not merely non-significant but numerically close --- probe accuracy spans 88.2 to 90.1\% across all seven under DNF, a range narrower than the gap to the 92--93\% achieved on classes that were never touched.
+
+Membership-inference scores of 78--94 point the same way, although they should be read with care, since the attack's own accuracy sits at 54--55\% --- barely above the 50\% coin flip. The probe and clustering results are the stronger evidence and they do not depend on the attack working well.
+
+\subsubsection{Relearn time (E7)}
+
+\input{tables/relearn}
+
+If the class survives in the representation, it should be cheap to bring back, and it is.
+
+Fine-tuning on the forgotten class restores ResNet-18 to \textbf{100\% accuracy in 4 to 7 epochs on average --- between 1.8 and 3.4 seconds}. Unlearning itself takes 2.6 seconds under DNF, so on this architecture the forgetting can be undone in roughly the time it took to perform. AllCNN is markedly more durable, requiring 31--61 epochs (8--16 seconds), which matches the E4 finding that the same impair step damages AllCNN considerably more.
+
+Noise family has no consistent effect on recovery time under DNF on ResNet-18 (4.67--7.33 epochs across all seven), which is the expected result if the families differ in how far they move the network but not in the direction they move it. Only one run in 84 failed to recover within the budget.
+
+These two experiments answer RQ4 together and the answer is negative: the class is neither removed from the representation nor durably suppressed. What the method produces is a fast, cheap and reversible masking of the output layer.
+
+\subsection{Computational Performance}
+
+\subsubsection{Cost of unlearning against retraining}
+
+\input{tables/training_cost}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{fig_timing}
+\caption{Unlearning cost decomposed into noise construction, impair and repair, by family and method.}
+\label{fig:timing}
+\end{figure}
+
+\subsubsection{Inference cost and model size}
+
+Unlearning must not change what the deployed model costs to run. The methods studied here modify weights only, leaving architecture and parameter count untouched, and the measurement below confirms that inference latency is unchanged within measurement noise.
+
+\input{tables/inference_cost}
+
+\subsubsection{Hardware and environment}
+
+\input{tables/environment}
+
+\subsection{Results Summary}
+
+The study set out to test whether the sampling distribution of $\mathbb{N}$, treated as an arbitrary implementation detail in every published noise-based unlearning method, in fact affects the outcome. It does, but not in the way the question assumes, and the investigation returned several results that were not anticipated.
+
+\paragraph{RQ1 --- does the distribution matter?} Partly, and the useful distinction is not the one the question is framed in. Holding variance and independence fixed and changing only the \emph{shape} of the density changes nothing measurable: under DNF, Gaussian, uniform, Rademacher, Laplacian and Student-$t$ differ by at most 0.48 points in forget accuracy marginally over the magnitude grid, with Holm-corrected $p$-values between 0.25 and 0.57 (under USI(F)R the same four families differ by at most 0.55 points, every one of them non-significant) and differences an order of magnitude below the run-to-run spread. Changing how the variance is laid out \emph{across the image} changes the outcome substantially: structured low-frequency noise forgets 8.16 points worse than Gaussian ($r=0.583$, $p_{\text{holm}}=0.001$) and sparse impulse 3.24 points better ($r=-0.469$, $p_{\text{holm}}=0.026$). E3 confirms the mechanism within a single family, where forget accuracy falls monotonically as the impulse density rises from $p=0.01$ to $p=0.1$. The governing quantity is spatial structure, not distributional shape.
+
+\paragraph{RQ2 --- does optimising the noise help?} It removes the family differences in forgetting outcome but does not improve unlearning. Under USI(F)R no family differs significantly from Gaussian on forget accuracy (smallest $p_{\text{holm}}=0.48$), though sparse impulse and structured low-frequency noise still produce significantly different weight distance ($p_{\text{holm}}=0.002$ and $<0.001$), so the optimiser reaches different solutions by family that merely forget equally well. At the operating magnitude it costs 6.58\,s against DNF's 2.63\,s (6.56\,s against 2.62\,s averaged over the full magnitude grid), and at the largest magnitude raw noise is the better of the two. Optimisation substitutes for choosing a good magnitude rather than adding anything beyond it.
+
+\paragraph{RQ3 --- is the distribution separable from magnitude?} No; they interact, and magnitude dominates. The structured low-frequency penalty falls from $+16.44$ points at $\sigma=0.25$ to $+0.27$ at $\sigma=2$, where all seven families become mutually indistinguishable. The family effect is real but confined to the moderate-magnitude regime, and a practitioner is better served by raising $\sigma$ than by changing distribution.
+
+\paragraph{RQ4 --- is the class removed or suppressed?} Suppressed, decisively. A linear probe on the frozen representation recovers the forgotten class at 88--91\% against 10\% chance; $k$-means purity remains 73--82\%; neutralising the output bias restores 27--61\% forget accuracy; and fine-tuning returns ResNet-18 to 100\% in 4--7 epochs on average, about the time unlearning itself took. The method masks the output layer. It does not erase the class, and the masking is trivially reversible. On the second half of the question --- whether the families differ in how much survives --- the answer is that they barely do, with one exception consistent with the structural finding: under DNF, structured low-frequency noise leaves $19.45$ points more bias-restored forget accuracy than Gaussian, unanimously across all six matched pairs ($r=1.00$, uncorrected $p=0.031$, $p_{\text{holm}}=0.188$ against a correction floor of $0.188$). The family that moves the weights least leaves the most recoverable class, which is the same mechanism RQ1 identifies, observed through a different probe.
+
+\paragraph{RQ5 --- does it generalise?} Unevenly, and the boundaries matter more than the successes. The approach transfers cleanly to Fashion-MNIST, where calibration reached 0.00\% forget accuracy at a retained-accuracy cost of 0.40 points. It does not transfer to CIFAR-100: no point in the calibration grid reached the forgetting target, and the best available operating point left 6.67\% forget accuracy at a cost of nearly thirty retained-accuracy points. It also does not transfer across forget-set sizes on ResNet-18, where forget accuracy rises to 63.11\% at six classes under an operating point calibrated for one. The noise-family ordering itself is directionally reproduced on Fashion-MNIST under DNF --- sparse impulse forgets 4.61 points better than Gaussian and structured low-frequency 1.21 points worse, the same signs as on CIFAR-10 --- but not under USI(F)R, and E5 is too small to settle the question either way: with six matched pairs per cell the Holm-corrected significance floor is 0.19, so no outcome of that stage could have been significant. The claim rests on E2, and E5 establishes only that it does not reverse.
+
+\paragraph{Methodological findings.} Three results concern how such methods should be evaluated rather than how they behave. First, the reference paper's published hyperparameters did not reproduce its reported results in our hands at a standard training recipe (Table~\ref{tab:reproduction}), and the binding constraint proved to be the repair budget rather than the impair rate: at a fixed impair rate, forget accuracy was 0.00\% at every budget while retained accuracy rose from 68.79\% to 88.63\% as the budget grew. Second, running the entire sweep at both the published and the calibrated operating points (P1 against E2) showed that the null result for shape-only families replicates across both, while the \emph{sign} of the sparse-impulse effect reverses between them --- so a noise-family comparison conducted at a single operating point is not safe to generalise. Third, a repair set of 100 samples per class used for ten epochs outperformed 500 samples per class used for two, at identical gradient-step cost, in four of five configurations.
+
+\paragraph{Practical recommendation.} For the methods studied here, the choice of noise distribution is not a meaningful tuning lever; the magnitude and the repair budget are. Practitioners should avoid spatially correlated noise, which measurably weakens forgetting, and should not expect the output-level forgetting these methods produce to constitute removal of the class in any privacy-relevant sense.

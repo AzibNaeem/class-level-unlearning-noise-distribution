@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Privacy and residual-information probes (E6).}
+\label{tab:residual}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Method} & \textbf{Noise family} & \textbf{MIA (\%)} & \textbf{Probe $Acc_f$ (\%)} & \textbf{$k$-means purity (\%)} & \textbf{Bias shift} & \textbf{BSC} & \textbf{Bias-restored $Acc_f$} \\
+\midrule
+USI(F)R & Gaussian & 93.59 & 90.65 & 79.03 & -0.00 & -0.75 & 45.35 \\
+USI(F)R & Uniform & 93.92 & 89.34 & 77.70 & -0.01 & -0.98 & 38.94 \\
+USI(F)R & Rademacher & 90.92 & 88.72 & 75.01 & -0.01 & -1.16 & 27.35 \\
+USI(F)R & Laplacian & 92.21 & 89.52 & 76.67 & -0.01 & -1.07 & 40.23 \\
+USI(F)R & Student-$t$ & 93.96 & 90.31 & 77.99 & -0.00 & -0.85 & 40.73 \\
+USI(F)R & Sparse impulse & 92.93 & 89.31 & 76.10 & -0.01 & -1.74 & 34.89 \\
+USI(F)R & Structured LF & 91.03 & 88.95 & 73.19 & -0.01 & -1.35 & 27.68 \\
+DNF & Gaussian & 82.14 & 88.46 & 80.25 & -0.02 & -2.34 & 41.25 \\
+DNF & Uniform & 82.08 & 88.92 & 80.23 & -0.01 & -2.14 & 42.88 \\
+DNF & Rademacher & 80.52 & 88.56 & 81.65 & -0.01 & -2.14 & 41.53 \\
+DNF & Laplacian & 86.23 & 88.25 & 80.25 & -0.02 & -2.40 & 41.44 \\
+DNF & Student-$t$ & 82.82 & 88.86 & 80.56 & -0.01 & -2.30 & 41.10 \\
+DNF & Sparse impulse & 88.99 & 89.00 & 80.40 & -0.02 & -2.53 & 42.05 \\
+DNF & Structured LF & 77.88 & 90.13 & 81.65 & -0.01 & -1.66 & 60.70 \\
+\bottomrule
+\end{tabular}
+}
+\par\vspace{2pt}\footnotesize{MIA is the percentage of forget samples the attack calls non-members; a retrained model is the target. Probe accuracy is a linear classifier on penultimate features (chance $=10$\%). Bias-restored $Acc_f$ re-inserts the original forget-class head bias into the unlearned model: a high value means the forgetting was a head-bias effect.}
+\end{table}

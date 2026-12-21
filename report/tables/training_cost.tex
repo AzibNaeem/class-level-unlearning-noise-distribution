@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Measured training cost per model on the hardware of Table~\ref{tab:environment}.}
+\label{tab:training_cost}
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Dataset} & \textbf{Architecture} & \textbf{Parameters} & \textbf{s / epoch} & \textbf{Epochs} & \textbf{Total (min)} \\
+\midrule
+cifar10 & resnet18 & 11,173,962 & 7.97 & 150 & 19.92 \\
+cifar10 & allcnn & 1,408,234 & 4.61 & 150 & 11.53 \\
+fashion-mnist & resnet18 & 11,172,810 & 8.18 & 60 & 8.18 \\
+\bottomrule
+\end{tabular}
+\end{table}

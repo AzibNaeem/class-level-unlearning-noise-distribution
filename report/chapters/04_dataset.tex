@@ -1,0 +1,112 @@
+\section{Dataset Description and Data Sources}
+
+\subsection{Task and Domain}
+
+The project is in the perception domain, specifically image classification. We train a
+classifier on all classes, then ask it to forget one or more whole classes using the
+noise-based methods of Rizwan et al.~\cite{rizwan2026} (USI(F)R and DNF). The experiment is
+repeated with different noise distributions. Because of this, we need datasets that (a) are
+labelled by class, (b) are balanced so that every forget class has the same size, (c) are
+small enough that we can retrain a ``gold standard'' model without the forget class many
+times, and (d) are already used in the unlearning literature so our numbers can be compared
+with published ones.
+
+\subsection{Selected Datasets}
+
+\textbf{CIFAR-10 (primary).} CIFAR-10~\cite{cifar} contains 60,000 colour images of size
+$32\times32$ in 10 classes (airplane, automobile, bird, cat, deer, dog, frog, horse, ship,
+truck). Each class has 6,000 images: 5,000 for training and 1,000 for testing. It is the most
+common benchmark in the papers we reviewed, including UNSIR, SCRUB, SSD, SalUn, Kodge et al.\
+and DECAF, so it is our main dataset for reproducing the Gaussian baseline and for the full
+noise sweep.
+
+\textbf{CIFAR-100 (scale and multi-class).} CIFAR-100~\cite{cifar} has the same image format
+but 100 classes with 600 images each (500 train, 100 test). The 100 fine classes are grouped
+into 20 superclasses. This lets us test multi-class unlearning in a natural way and shows
+whether a noise family that works on 10 classes still works when each class has only 500
+training images.
+
+\textbf{Fashion-MNIST (grayscale, low cost).} Fashion-MNIST~\cite{fmnist} contains 70,000
+grayscale images of size $28\times28$ across 10 clothing classes (60,000 train, 10,000 test,
+7,000 per class). It is cheap to train on, so we can run the largest number of
+noise\,$\times$\,magnitude\,$\times$\,forget-class combinations here. It also has one channel
+and very different pixel statistics from CIFAR, which is useful when the noise is applied in
+input space.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Summary of the selected datasets, as distributed.}
+\label{tab:datasets_raw}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Dataset} & \textbf{Images} & \textbf{Size} & \textbf{Ch.} & \textbf{Classes} & \textbf{Train / Test}\\
+\midrule
+CIFAR-10      & 60,000 & $32\times32$ & 3 & 10             & 50,000 / 10,000\\
+CIFAR-100     & 60,000 & $32\times32$ & 3 & 100 (20 super) & 50,000 / 10,000\\
+Fashion-MNIST & 70,000 & $28\times28$ & 1 & 10             & 60,000 / 10,000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The reference paper evaluated four architectures on ten benchmark datasets~\cite{rizwan2026}.
+Our choice is a subset that covers the key settings (small colour, many-class colour,
+grayscale), and the preprocessing is matched to the reference paper so that our Gaussian
+baseline is directly comparable to its published results.
+
+\subsection{Justification}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Comparability.} CIFAR-10 and CIFAR-100 are the standard class-unlearning
+benchmarks~\cite{tarun2024,kodge2024}. Using them lets us place our results next to published
+numbers.
+\item \textbf{Balanced classes.} Every class has the same number of images, so forgetting
+class 0 and forgetting class 7 remove the same amount of data. Differences between noise
+families are then not caused by forget-set size.
+\item \textbf{Retraining is affordable.} Evaluating unlearning needs a model retrained from
+scratch without the forget class. With $32\times32$ and $28\times28$ images this takes minutes
+to tens of minutes per model on one GPU, which is feasible for the number of runs we plan.
+\item \textbf{Different image statistics.} Colour versus grayscale and 10 versus 100 classes
+give us enough variety to see whether a noise family's effect is general or dataset-specific.
+\item \textbf{Open access.} All three datasets are freely downloadable and widely mirrored, so
+the work is reproducible.
+\end{itemize}
+
+\subsection{Unlearning Splits}
+
+For a forget class set $\mathcal{Y}_f$ the data is split as follows.
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item $D_f$: training images whose label is in $\mathcal{Y}_f$ (the data to forget).
+\item $D_r$: all other training images (the retain set). A small subset $D_r^{sub}$ is used
+for the repair step, following the reference settings.
+\item $D_{test,f}$ and $D_{test,r}$: the test images of the forget and retain classes, used to
+report forget and retain test accuracy.
+\end{itemize}
+
+Single-class runs are repeated for several different forget classes and averaged. Multi-class
+runs use fixed, randomly chosen class sets. The same splits and random seeds are reused for
+every noise family so that only the noise changes between runs.
+
+\subsection{Preprocessing}
+
+Images are scaled to $[0,1]$ and normalised with the per-channel training mean and standard
+deviation, computed on the training split only so that no test information leaks into
+training. For training the original and retrained models on CIFAR we use random crop with
+4-pixel padding and horizontal flip; Fashion-MNIST uses random crop only, since horizontal
+flipping is not label-preserving for several clothing categories. No augmentation is applied
+during the impair, repair or noise-injection steps.
+
+\subsection{Data Sources}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{CIFAR-10 and CIFAR-100.} A. Krizhevsky, University of Toronto. Official page:
+\url{https://www.cs.toronto.edu/~kriz/cifar.html}. Python versions are about 163\,MB and
+161\,MB. No formal licence is attached; the page asks users to cite the technical
+report~\cite{cifar}.
+\item \textbf{Fashion-MNIST.} Zalando Research. Official repository:
+\url{https://github.com/zalandoresearch/fashion-mnist}. About 30\,MB compressed. Released
+under the MIT licence; cite~\cite{fmnist}.
+\end{itemize}
+
+All three are loaded through \texttt{torchvision.datasets}, which downloads and verifies them
+automatically.

@@ -1,0 +1,47 @@
+\section{Research Gap and Problem Statement}
+
+\subsection{Research Gap}
+
+From the review we identify the following gaps.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \textbf{Noise distribution is never varied.} Every noise-based class-unlearning method we
+found (UNSIR, EMMN, USI(F)R, DNF, and DECAF's input-noise term) uses Gaussian noise or Gaussian
+initialisation~\cite{tarun2024,chundawat2023zero,rizwan2026,le2026}. The effect of the noise
+family on forgetting is unknown.
+\item \textbf{Noise magnitude and shape are mixed up.} Where noise strength is tuned, it is
+tuned for one distribution only, so we cannot tell whether a result comes from the amount of
+noise or its shape.
+\item \textbf{Evaluation stops at the output layer.} The noise-based papers report forget and
+retain accuracy and time, but recent work shows these can be satisfied by a head-bias
+shortcut~\cite{zheng2026} and that class structure can survive in the
+features~\cite{hatami2026,le2026}. No study has checked this for noise-injection methods.
+\end{enumerate}
+
+\subsection{Problem Statement}
+
+Noise-induced class-level unlearning methods such as USI(F)R and DNF can remove a class from a
+trained image classifier in seconds, but they have only ever been tested with Gaussian noise.
+It is not known whether other noise distributions (uniform, Laplacian, heavy-tailed, sparse
+impulse, bounded two-point or spatially structured noise), at matched magnitude, forget more
+completely, preserve retained classes better, run faster, or leave less residual class
+information. This project will answer that question by re-running the methods of Rizwan et
+al.~\cite{rizwan2026} under a controlled set of noise families on standard vision benchmarks,
+and by evaluating them with both output-level metrics and checks for residual information.
+
+\subsection{Research Questions}
+
+The problem statement resolves into five questions, which the experiments in
+Section~\ref{sec:results} are organised to answer.
+
+\begin{description}[leftmargin=1.6cm,style=nextline,itemsep=2pt]
+\item[RQ1] At matched magnitude, does the sampling distribution of the noise tensor change
+forgetting effectiveness or retained-class utility?
+\item[RQ2] Does the distribution matter equally for both methods, given that USI(F)R optimises
+the sampled tensor and DNF does not?
+\item[RQ3] Is any observed effect of the distribution separable from the effect of the noise
+magnitude $\sigma$?
+\item[RQ4] Do the noise families differ in how much class information survives unlearning, as
+measured by membership inference, classification-head bias and representation probes?
+\item[RQ5] Does any effect generalise across architectures, datasets and forget-set sizes?
+\end{description}

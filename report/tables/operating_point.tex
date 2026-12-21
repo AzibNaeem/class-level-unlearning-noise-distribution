@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Calibrated unlearning operating points beside the published settings.}
+\label{tab:operating}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrrrrrr}
+\toprule
+\textbf{Dataset} & \textbf{Architecture} & \textbf{Published $\eta_i$} & \textbf{Published repair} & \textbf{Calibrated $\eta_i$} & \textbf{Calibrated repair} & \textbf{Steps} & \textbf{$Acc_f$} & \textbf{$Acc_r$} & \textbf{$\Delta$ orig.} \\
+\midrule
+cifar10 & resnet18 & 0.02 & 1000, 1 ep & 0.30 & 100/class, 10 ep & 40 & 0.30 & 92.03 & -2.99 \\
+cifar10 & allcnn & 0.009 & 1000, 1 ep & 0.50 & 500/class, 10 ep & 200 & 0.60 & 82.30 & -11.35 \\
+cifar100 & resnet18 & 0.00065 & 100/class, 2 ep & 0.50 & 100/class, 10 ep & 400 & 6.67 & 47.43 & -29.98 \\
+cifar100 & mobilenetv2 & 0.0007 & 100/class, 2 ep & 0.30 & 100/class, 10 ep & 400 & 11.00 & 50.04 & -22.40 \\
+fashion\_mnist & resnet18 & 0.02 & 1000, 1 ep & 0.50 & 100/class, 10 ep & 40 & 0.00 & 94.37 & -0.40 \\
+\bottomrule
+\end{tabular}
+}
+\par\vspace{2pt}\footnotesize{Selected on the Gaussian baseline at $\sigma=1$ over a grid of six impair rates, two repair-set sizes and four repair-epoch counts, on forget classes disjoint from every evaluation subset. $Acc_f$ and $Acc_r$ are test-split accuracies at the selected point and $\Delta$ orig.\ is the retained-accuracy gap to the original model. The target was not reachable on cifar100/resnet18, cifar100/mobilenetv2; those rows report the point of minimum forget accuracy at which the network still classifies.}
+\end{table}

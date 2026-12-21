@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Noise families at the operating magnitude ($\sigma=1.0$), CIFAR-10 / ResNet-18 (P1).}
+\label{tab:core_sweep_published}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Method} & \textbf{Noise family} & \textbf{Test $Acc_f$ (\%)} & \textbf{Train $Acc_f$ (\%)} & \textbf{Test $Acc_r$ (\%)} & \textbf{$W_D$} & \textbf{Time (s)} & \textbf{Div.\ rate} \\
+\midrule
+USI(F)R & Gaussian & 25.37 $\pm$ 33.34 & 25.85 $\pm$ 34.10 & 69.23 $\pm$ 9.87 & 4.58 $\pm$ 0.18 & 4.41 & 0.07 \\
+USI(F)R & Uniform & 29.09 $\pm$ 29.18 & 29.59 $\pm$ 30.04 & 70.16 $\pm$ 6.31 & 4.52 $\pm$ 0.18 & 4.41 & 0.00 \\
+USI(F)R & Rademacher & 29.01 $\pm$ 30.95 & 29.76 $\pm$ 31.53 & 69.68 $\pm$ 10.67 & 4.60 $\pm$ 0.16 & 4.41 & 0.07 \\
+USI(F)R & Laplacian & 16.55 $\pm$ 24.30 & 16.81 $\pm$ 24.28 & 68.68 $\pm$ 9.84 & 4.65 $\pm$ 0.17 & 4.41 & 0.07 \\
+USI(F)R & Student-$t$ & 26.07 $\pm$ 26.90 & 26.91 $\pm$ 27.39 & 69.59 $\pm$ 8.31 & 4.60 $\pm$ 0.19 & 4.41 & 0.00 \\
+\textbf{USI(F)R} & \textbf{Sparse impulse} & \textbf{10.69 $\pm$ 15.55} & \textbf{11.24 $\pm$ 15.95} & \textbf{70.17 $\pm$ 6.61} & \textbf{4.58 $\pm$ 0.14} & \textbf{4.41} & \textbf{0.00} \\
+USI(F)R & Structured LF & 22.10 $\pm$ 25.96 & 22.33 $\pm$ 25.85 & 62.25 $\pm$ 10.35 & 4.75 $\pm$ 0.14 & 4.41 & 0.07 \\
+DNF & Gaussian & 0.29 $\pm$ 0.90 & 0.35 $\pm$ 1.20 & 65.61 $\pm$ 6.38 & 4.49 $\pm$ 0.14 & 0.57 & 0.00 \\
+\textbf{DNF} & \textbf{Uniform} & \textbf{0.13 $\pm$ 0.28} & \textbf{0.12 $\pm$ 0.24} & \textbf{65.25 $\pm$ 7.33} & \textbf{4.50 $\pm$ 0.13} & \textbf{0.57} & \textbf{0.00} \\
+DNF & Rademacher & 0.13 $\pm$ 0.36 & 0.14 $\pm$ 0.26 & 65.38 $\pm$ 7.57 & 4.51 $\pm$ 0.11 & 0.57 & 0.00 \\
+DNF & Laplacian & 0.25 $\pm$ 0.79 & 0.36 $\pm$ 1.23 & 65.16 $\pm$ 7.01 & 4.51 $\pm$ 0.13 & 0.57 & 0.00 \\
+DNF & Student-$t$ & 0.95 $\pm$ 3.31 & 1.19 $\pm$ 4.34 & 64.89 $\pm$ 5.94 & 4.51 $\pm$ 0.13 & 0.57 & 0.00 \\
+DNF & Sparse impulse & 1.79 $\pm$ 3.19 & 1.57 $\pm$ 2.81 & 65.63 $\pm$ 7.70 & 4.52 $\pm$ 0.17 & 0.57 & 0.00 \\
+DNF & Structured LF & 1.49 $\pm$ 2.58 & 1.61 $\pm$ 2.77 & 67.58 $\pm$ 8.63 & 4.52 $\pm$ 0.05 & 0.57 & 0.07 \\
+\bottomrule
+\end{tabular}
+}
+\par\vspace{2pt}\footnotesize{CIFAR-10 / ResNet-18, $|\mathcal{Y}_f|=1$, $\sigma=1.0$, the magnitude at which every subsequent experiment is run. Mean $\pm$ standard deviation over three seeds and five forget classes (15 runs per row). Lowest forget accuracy within each method in bold.}
+\end{table}

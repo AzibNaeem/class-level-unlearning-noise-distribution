@@ -1,0 +1,210 @@
+\section{Literature Review}\label{sec:litreview}
+
+We reviewed 20 papers on machine unlearning for deep vision models. Sixteen were published in
+2023--2026 and the rest are earlier works that most of the field builds on.
+Table~\ref{tab:survey} summarises each paper. Where a paper does not report a single headline
+number, or where its numbers come from a different protocol, we say so in the table. Numbers
+marked ``(repr.)'' come from a later paper that re-ran the method under a common setup.
+
+\begin{landscape}
+\begin{footnotesize}
+% The seven column widths total 22.4cm and the default inter-column padding adds a
+% further 2.9cm, which overruns the 24.7cm of text available in landscape. Tightening
+% the padding keeps every column at its intended width.
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{P{1.6cm} P{0.9cm} P{4.4cm} P{3.2cm} P{2.9cm} P{4.6cm} P{4.8cm}}
+\caption{Literature survey of machine unlearning methods for deep vision models.}
+\label{tab:survey}\\
+\toprule
+\textbf{Ref.} & \textbf{Year} & \textbf{Method} & \textbf{Dataset(s)} & \textbf{Metrics} &
+\textbf{Reported performance} & \textbf{Key limitations}\\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\footnotesize\emph{Table~\ref{tab:survey} continued from previous page.}}\\
+\toprule
+\textbf{Ref.} & \textbf{Year} & \textbf{Method} & \textbf{Dataset(s)} & \textbf{Metrics} &
+\textbf{Reported performance} & \textbf{Key limitations}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\cite{golatkar2020} & 2020 & Fisher forgetting: scrub weights with Fisher-scaled noise &
+CIFAR-10, Lacuna-10 & Forget/retain error, info bound &
+(repr.~\cite{tarun2024}) ResNet-18 CIFAR-10: forget 0\%, retain only 10.85\% &
+Hessian/Fisher estimate is very slow ($>$2\,h for one class); retain accuracy collapses\\
+
+\cite{huang2021} & 2021 & Error-minimising noise to make data ``unlearnable'' &
+CIFAR-10/100, SVHN, ImageNet subset & Clean test accuracy of model trained on protected data &
+Models trained on protected data drop to near-chance test accuracy &
+Protection at training time, not removal from a trained model; the noise is also a single
+learned type\\
+
+\cite{bourtoule2021} & 2021 & SISA: sharded, isolated, sliced, aggregated training (exact) &
+MNIST, SVHN, CIFAR-100, Purchase, ImageNet & Retraining speed-up, accuracy &
+$4.63\times$ speed-up on Purchase, $2.45\times$ on SVHN &
+Must be built into training; storage of checkpoints; accuracy drops with many shards; useless
+for already-trained models\\
+
+\cite{graves2021} & 2021 & Amnesiac unlearning: undo stored batch updates, or relabel then
+fine-tune & MNIST, CIFAR-100 & Accuracy, MIA, model inversion &
+Removes target data with small utility loss; resists inversion attacks &
+Needs logging of per-batch updates during training; memory cost\\
+
+\cite{tarun2024} & 2023/24 & UNSIR: error-maximising noise, 1-epoch impair + 1-epoch repair &
+CIFAR-10/100, VGGFace-100 & $A_{D_f}$, $A_{D_r}$, relearn time, weight distance &
+ResNet-18 CIFAR-10: $A_{D_f}$ 0\%, $A_{D_r}$ 71.06\% (orig.\ 77.86\%); under 4\,s total &
+Retain drop of 6--8 points; under-trained base models; noise starts from $\mathcal{N}(0,1)$
+only; no MIA reported\\
+
+\cite{chundawat2023bad} & 2023 & Bad Teacher: distil from competent teacher on $D_r$,
+incompetent (random) teacher on $D_f$ & CIFAR-100, CIFAR-Super20, face data &
+Accuracy, MIA, ZRF (new) & (repr.~\cite{zhou2025}) Tiny ImageNet: forget 5.8\%, retain
+98.32\% & Needs retain data; random teacher gives uniform outputs that may not match a
+retrained model\\
+
+\cite{chundawat2023zero} & 2023 & Zero-shot unlearning: error min--max noise (EMMN) and gated
+knowledge transfer (GKT) & Small-scale benchmark vision datasets & Accuracy, MIA, AIN (new) &
+Forgets with zero original samples &
+Noticeable retain-accuracy loss; shown mainly on small datasets~\cite{kodge2024}\\
+
+\cite{kurmanji2023} & 2023 & SCRUB: student--teacher with alternating max (forget) / min
+(retain) steps & CIFAR-10, Lacuna-10 & Accuracy, MIA &
+(repr.~\cite{kodge2024}) ResNet-18 CIFAR-10: retain 94.79\%, forget 0\% &
+Needs retain data and several epochs; failed MIA check under Kodge's simple SVM attack\\
+
+\cite{chen2023} & 2023 & Boundary Unlearning: shrink or expand the decision boundary &
+CIFAR-10, VGGFace2 & Accuracy, MIA, time &
+(repr.~\cite{zhou2025}) Tiny ImageNet: shrink 5.2\% / 97.49\%, expand 8.6\% / 98.89\%
+(forget / retain) &
+Changes decision space, not necessarily features; residual forget accuracy on harder data\\
+
+\cite{jia2023} & 2023 & $\ell_1$-sparse: prune first, then unlearn with sparsity
+regularisation & CIFAR-10/100, SVHN, ImageNet & UA, RA, TA, MIA, run time &
+77\% unlearning-efficacy gain over plain fine-tuning &
+Pruning step adds cost; gains depend on sparsity level\\
+
+\cite{fan2024} & 2024 & SalUn: update only high-saliency weights (gradient-based mask) &
+CIFAR-10/100, SVHN, Tiny ImageNet; diffusion models & UA, RA, TA, MIA, avg.\ gap &
+0.2\% avg.\ gap to retraining (CIFAR-10); near 100\% UA in diffusion &
+Mask threshold is a hyper-parameter; relies on random-label fine-tuning on $D_f$\\
+
+\cite{foster2024} & 2024 & SSD: dampen weights important for $D_f$ using Fisher information,
+no retraining & CIFAR-10/100, PinsFaceRecognition & Accuracy, MIA, time &
+(repr.~\cite{kodge2024}) ResNet-18 CIFAR-100: retain 76.52\%, forget 1.6\%, MIA 100 &
+High variance across classes on CIFAR-10; needs large retain set to estimate importance\\
+
+\cite{kodge2024} & 2024 & Gradient-free SVD projection that removes class-discriminative
+activation space & CIFAR-10/100, ImageNet & $Acc_r$, $Acc_f$, MIA, U-LiRA &
+ResNet-18 CIFAR-10: retain 94.19\%, forget 0.03\%, MIA 95.5; ViT ImageNet $<$1.5\,pt retain
+drop & Assumes forget and retain distributions differ; not for random-sample forgetting;
+hurts confusable classes\\
+
+\cite{hayes2024} & 2024 & U-LiRA: stronger, per-example membership inference for evaluating
+unlearning & CIFAR-10 & Attack accuracy / AUC &
+Shows weaker MIAs overstate how well inexact methods forget &
+Evaluation only; expensive (many shadow models)\\
+
+\cite{zhou2025} & 2025 & DELETE: decoupled mask distillation, no retain data &
+CIFAR-10/100, Tiny ImageNet; face rec., segmentation &
+$Acc_f$, $Acc_r$, test accs, H-mean, MIA &
+Tiny ImageNet: forget 0.4\%, retain 99.94\%, test-retain 62.15\% (retrain 64.42\%) &
+Distillation cost; still judged mainly by output metrics\\
+
+\cite{rizwan2026} & 2026 & USI(F)R impair--repair and DNF (direct noise matrix, no noise
+training) & 10 benchmark datasets, 4 architectures & Forget/retain accuracy, time &
+Forget accuracy 0\%; DNF time 92\,s $\rightarrow$ 1.5\,s &
+Only Gaussian noise studied; no representation-level or bias analysis\\
+
+\cite{hatami2026} & 2026 & DAMP: closed-form, depth-aware projection that removes
+forget-specific directions & MNIST, CIFAR-10/100, Tiny ImageNet &
+Accuracy, selectivity, representation probes &
+Shows many methods keep forget-class structure in deep features &
+Preprint; one-shot projection needs class prototypes\\
+
+\cite{zheng2026} & 2026 & BiasShift diagnosis; TS-BGRM and LB-HR bias-aware fixes &
+CIFAR-10/100, Tiny ImageNet & Accuracy, time, BSC, MBG, MBS (new) &
+Lowering head bias alone satisfies usual metrics; proposed fixes give stabler bias &
+Preprint; focuses on head bias, not on noise methods specifically\\
+
+\cite{le2026} & 2026 & DECAF: input noise + confidence suppression + entropy diversification
+on $D_f$ only & CIFAR-10 & Forget/retain accuracy, AUS, clustering attack &
+ResNet-18: forget 0.10\%, retain 79.4\%, AUS 0.88 &
+Workshop paper; retain accuracy lower than retain-data methods; single dataset\\
+
+\cite{santana2026} & 2026 & Comparative study of 5 MU methods for noisy-label correction &
+CIFAR-10/100, Food-101N & Test accuracy, run time &
+Best method depends on noise structure; MU is about $10\times$ faster than retraining on
+Food-101N & Label noise, not injected noise; ResNet-18 only\\
+
+\end{longtable}
+\end{footnotesize}
+\end{landscape}
+
+\subsection{Critical Discussion}
+
+The reviewed studies group naturally by \emph{how} they make the model forget. We discuss each
+group and then pull out what it means for our work.
+
+\textbf{Exact and training-time methods.} SISA~\cite{bourtoule2021} and Amnesiac
+learning~\cite{graves2021} give the strongest deletion guarantees because they either retrain a
+small part of the model or undo logged updates. The catch is that both have to be planned
+before training starts. They add storage cost and cannot help a team that already has a trained
+model and a deletion request. Huang et al.~\cite{huang2021} also act at training time, but
+their goal is the opposite (stopping data from being learned at all). It matters to us because
+it was the first to show that a carefully shaped noise pattern has a strong effect on what a
+network learns.
+
+\textbf{Noise-based impair--repair methods.} This is the group our project sits in.
+UNSIR~\cite{tarun2024} learns an error-maximising noise for the forget class and trains on it
+with a high learning rate for one epoch, then repairs on a small retain subset. It is fast
+(under four seconds on CIFAR-10) and brings forget accuracy to 0\%, but retain accuracy on
+CIFAR-10 fell from 77.86\% to 71.06\%, and the base models were trained for only 40 epochs.
+When Kodge et al.~\cite{kodge2024} re-ran it on well-trained models, results varied: good on
+CIFAR-10 but a large retain drop on CIFAR-100. The zero-shot
+variants~\cite{chundawat2023zero} remove the need for any real data, at a further cost in
+retain accuracy. Rizwan et al.~\cite{rizwan2026} push the speed further with DNF, which skips
+noise learning entirely and uses the sampled noise matrix directly.
+DECAF~\cite{le2026} uses input noise as one of three terms. The common thread is that in every
+paper the noise is Gaussian or Gaussian-initialised, and none of them ask what happens with a
+different distribution.
+
+\textbf{Knowledge distillation methods.} Bad Teacher~\cite{chundawat2023bad},
+SCRUB~\cite{kurmanji2023} and DELETE~\cite{zhou2025} all use a teacher--student setup. They tend
+to keep retain accuracy high (DELETE stays within about two points of retraining on Tiny
+ImageNet~\cite{zhou2025}) because the student is actively told what to keep. The trade-off is
+compute: several epochs of distillation rather than one noisy step. SCRUB also shows why output
+accuracy is not enough; it reached 0\% forget accuracy on CIFAR-10 in Kodge's reproduction but
+still failed their membership-inference check~\cite{kodge2024}.
+
+\textbf{Weight-importance and saliency methods.} SSD~\cite{foster2024}, SalUn~\cite{fan2024} and
+$\ell_1$-sparse~\cite{jia2023} decide \emph{which} weights to touch before touching them. SalUn
+is one of the strongest methods on random-sample forgetting, and SSD needs no retraining at all.
+Both depend on a good estimate of importance; SSD in particular becomes unstable with a small
+retain set~\cite{kodge2024}. This group is relevant to us because the question of where the
+noise goes and what shape it has are linked.
+
+\textbf{Decision-boundary and projection methods.} Boundary Unlearning~\cite{chen2023} moves the
+decision boundary; the SVD method of Kodge et al.~\cite{kodge2024} and DAMP~\cite{hatami2026}
+remove class-specific directions in closed form. These are fast and gradient-free, but they rely
+on forget and retain classes being well separated. Kodge et al.\ report that removing ``cat''
+also hurt ``dog'', the class it was most often confused with~\cite{kodge2024}.
+
+\textbf{Evaluation and diagnostic studies.} The newest papers ask whether the methods above
+really forget. Hayes et al.~\cite{hayes2024} show that simple membership-inference attacks make
+inexact methods look better than they are. Zheng et al.~\cite{zheng2026} show that just lowering
+the bias of the forgotten class in the final layer meets all the usual accuracy and time
+metrics. Hatami et al.~\cite{hatami2026} and Le et al.~\cite{le2026} show that forgotten classes
+are often still clustered in the feature space. Santana and Cordeiro~\cite{santana2026} show, in
+a different problem, that the right unlearning method depends on the structure of the noise
+involved. We take two lessons from this group. Our evaluation must go beyond forget and retain
+accuracy. And it is reasonable to expect noise \emph{structure} to matter for noise-induced
+forgetting too.
+
+\textbf{Overall observations.} Across all groups there is a clear speed--fidelity trade-off.
+Noise-based methods are the fastest but lose the most retain accuracy; distillation and
+projection methods keep more utility but cost more or make stronger assumptions. Evaluation
+practice is also uneven: the metrics range from plain accuracy to relearn time, ZRF, AIN, AUS,
+U-LiRA and bias scores, which makes direct comparison hard. Finally, most experiments use
+CIFAR-10, CIFAR-100 or Tiny ImageNet with ResNet-18, so these are the natural benchmarks for any
+follow-up study.

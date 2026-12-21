@@ -1,0 +1,379 @@
+\section{Methodology and Experimental Setup}\label{sec:methodology}
+
+\subsection{Proposed Methodology}
+
+\subsubsection{Problem formulation}
+Let $D_{all}=\{(x_i,y_i)\}_{i=1}^{n}$ be the full training set over $m$ classes and let $f_{W_t}$ be a model trained on it with weights $W_t$. For a set of forget labels $\mathcal{Y}_f$, the data partitions into $D_{forget}$ and $D_{retain}$, with $D_{forget}\cup D_{retain}=D_{all}$ and $D_{forget}\cap D_{retain}=\emptyset$. An unlearning algorithm produces new weights $W_u$ using only the original model and a small subset $D_{retain\_sub}\subset D_{retain}$, such that the resulting model has near-zero accuracy on $D_{forget}$ while preserving accuracy on $D_{retain}$.
+
+Both methods of Rizwan et al.\ \cite{rizwan2026} achieve this by constructing a synthetic noise tensor $\mathbb{N}$ of the same shape as a batch of model inputs, labelling it with the forget label, and concatenating it with $D_{retain\_sub}$ to form an impair dataset
+\begin{equation}
+D_i = D_{retain\_sub} \cup \mathbb{N}_{\text{oversampled}} .
+\end{equation}
+Training on $D_i$ for one epoch damages the representations of the forget class (impair), and a short pass on $D_{retain\_sub}$ alone restores the rest (repair). In both methods $\mathbb{N}$ is initialised from a standard normal distribution. Our study replaces that fixed choice with a controlled variable: the distribution from which $\mathbb{N}$ is drawn.
+
+\subsubsection{Where the noise enters, and why the two methods differ}
+The two methods differ in exactly one respect, and that difference is what makes this study worth running.
+
+\textbf{USI(F)R} draws $\mathbb{N}\sim\mathcal{N}(0,1)$ and then \emph{optimises} it, with the model weights frozen, to maximise the classification loss on the forget label under an $L_2$ regularisation term \cite{rizwan2026}. The distribution therefore only sets the starting point of that optimisation. If the optimisation is strong enough, its effect may be washed out.
+
+\textbf{DNF} skips the optimisation entirely and uses the sampled $\mathbb{N}$ directly. Here the distribution is not an initialisation, it is the whole mechanism. Whatever statistical structure the distribution has is exactly what the impair step sees.
+
+This contrast gives the study a built-in control. If the noise family matters for DNF but not for USI(F)R, that tells us the error-maximising optimisation is absorbing the difference. If it matters for both, the choice of distribution is a genuine design parameter that the literature has left unexamined. The motivation is sharpened by the reference paper's own conclusion, which states that training the noise matrix is unnecessary and that avoiding it is the more efficient route \cite{rizwan2026}. If the noise is not to be trained, then how it is sampled becomes the only remaining design decision in the method.
+
+\subsubsection{Design principle: one variable at a time}
+For a fixed dataset, architecture, forget set, seed and method, two runs differ only in the distribution $\mathbb{N}$ is sampled from. Everything else is held constant, including the magnitude of the perturbation, the retain subset, the batch order and the oversampling ratio of $\mathbb{N}$ within $D_i$.
+
+Holding the magnitude constant requires care, because two distributions with the same name can have very different spreads. We therefore fix a target standard deviation $\sigma$ and solve each distribution's parameters so that it meets that target (Section~\ref{sec:noise}). Heavy-tailed families are additionally clipped at $\pm4\sigma$; without clipping a single extreme draw can dominate a run, and the comparison stops being about the shape of the distribution.
+
+\subsubsection{Pipeline}
+The study runs in five stages (Figure~\ref{fig:pipeline}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+              minimum height=11mm, text width=25mm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box] (s1) {\textbf{S1}\\Train original\\model $f_{W_t}$ on $D_{all}$};
+\node[box, right=of s1] (s2) {\textbf{S2}\\Retrain gold\\standard on\\$D_{retain}$};
+\node[box, right=of s2] (s3) {\textbf{S3}\\Unlearn: USI(F)R\\or DNF with\\$\mathbb{N}\!\sim\!\mathcal{D}_j$};
+\node[box, right=of s3] (s4) {\textbf{S4}\\Evaluate:\\utility, cost,\\residual info};
+\node[box, right=of s4] (s5) {\textbf{S5}\\Compare across\\noise families};
+\foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5} \draw[arr] (\a) -- (\b);
+\coordinate (lo) at ($(s3.south)+(0,-9mm)$);
+\coordinate (ro) at ($(s4.south)+(0,-9mm)$);
+\draw[arr, dashed] (s4.south) -- (ro) -- (lo) -- (s3.south);
+\node[font=\scriptsize, below=1mm of $(lo)!0.5!(ro)$, align=center]
+  {repeat for each noise family $\mathcal{D}_j$,\\ magnitude $\sigma$, forget set and seed};
+\end{tikzpicture}
+\caption{Experimental pipeline. S1 and S2 are trained once per configuration and reused; S3 and S4 are repeated across the noise grid.}
+\label{fig:pipeline}
+\end{figure}
+
+\textbf{S1 --- Original model.} Each architecture is trained on $D_{all}$. We train two variants: a \emph{paper-matched} model using the reference paper's reported setting, so that our reproduction can be checked against its published numbers, and a \emph{converged} model trained to full accuracy. The distinction matters because the reference reports an original ResNet-18 accuracy of 79.29\% on CIFAR-10 \cite{rizwan2026}, which indicates a lightly trained model, and Kodge et al.\ \cite{kodge2024} showed that under-trained base models make unlearning appear easier than it is. The main study uses the converged models.
+
+\textbf{S2 --- Gold standard.} For every forget set we retrain from scratch on $D_{retain}$ only, with the same configuration and seed as S1. This is the reference point for all utility metrics.
+
+\textbf{S3 --- Unlearning.} USI(F)R and DNF are run with $\mathbb{N}$ sampled from each of the seven families in Section~\ref{sec:noise}. This is the only step that varies.
+
+\textbf{S4 --- Evaluation.} Each unlearned model goes through the metric battery of Section~\ref{sec:metrics}.
+
+\textbf{S5 --- Comparison.} Results are aggregated over seeds and class subsets and compared across noise families, magnitudes, architectures and datasets.
+
+\subsubsection{Base unlearning methods}
+We reimplement both methods from the reference paper with the sampling distribution exposed as a parameter. Algorithms~\ref{alg:usifr} and~\ref{alg:dnf} follow the published procedure; the principal modification is that the line which samples $\mathbb{N}$ takes a distribution argument instead of being fixed to $\mathcal{N}(0,1)$.
+
+Two further corrections were required once the implementation was exercised, and both are
+recorded here rather than left implicit. First, the noise objective in
+Algorithm~\ref{alg:usifr} maximises the classification loss against $y_{forget}$, following
+UNSIR~\cite{tarun2024} and the reference paper's stated intent of ``error-maximization''.
+An earlier draft of this chapter wrote the cross-entropy term with the opposite sign;
+minimising that loss yields a tensor the trained model already assigns to the forget class
+in 99.1\% of cases, so the impair step receives almost no gradient and the procedure
+reduces to a no-op. Second, the regularisation term penalises the norm of $\mathbb{N}$
+itself rather than the distance between $f(\mathbb{N})$ and the target label, which is the
+form UNSIR uses and the only form under which $\alpha$ bounds the perturbation.
+
+\begin{algorithm}[h]
+\caption{USI(F)R with a parameterised noise family}
+\label{alg:usifr}
+\begin{algorithmic}[1]
+\Require trained model $f_{W_t}$; forget labels $y_{forget}$; retain subset $D_{retain\_sub}$; noise family $\mathcal{D}$; scale $\sigma$; scaling factor $\alpha$; repair epochs $E_r$
+\State $\mathbb{N} \gets \textsc{Sample}(\mathcal{D},\, \sigma,\, \text{input shape of } f_{W_t})$ \Comment{\textbf{only line that depends on $\mathcal{D}$}}
+\State Freeze model weights $W_t$
+\For{$s = 1$ to $S$} \Comment{Phase 1: mix error-maximising noise}
+  \State $\mathcal{L}_{noise} \gets -\,\mathbb{L}\big(f(\mathbb{N}),\, y_{forget}\big) + \alpha \big\lVert \mathbb{N} \big\rVert_2^2$
+  \State Update $\mathbb{N}$ by minimising $\mathcal{L}_{noise}$ \Comment{maximises the loss against $y_{forget}$}
+\EndFor
+\State $D_i \gets D_{retain\_sub} \cup \mathbb{N}_{\text{oversampled}}$ \Comment{Phase 2: impair}
+\State Unfreeze $W$; train $f_W$ on $D_i$ for one epoch; $W_i \gets W$
+\For{$e = 1$ to $E_r$} \Comment{Phase 3: repair}
+  \State Train $f_W$ on $D_{retain\_sub}$
+\EndFor
+\State \Return $f_{W_u}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[h]
+\caption{DNF with a parameterised noise family}
+\label{alg:dnf}
+\begin{algorithmic}[1]
+\Require trained model $f_{W_t}$; forget labels $y_{forget}$; retain subset $D_{retain\_sub}$; noise family $\mathcal{D}$; scale $\sigma$; repair epochs $E_r$
+\State $\mathbb{N} \gets \textsc{Sample}(\mathcal{D},\, \sigma,\, \text{input shape of } f_{W_t})$ \Comment{\textbf{no optimisation; $\mathcal{D}$ is the whole mechanism}}
+\State Assign label $y_{forget}$ to $\mathbb{N}$
+\State $D_i \gets D_{retain\_sub} \cup \mathbb{N}_{\text{oversampled}}$ \Comment{impair}
+\State Train $f_W$ on $D_i$ for one epoch
+\For{$e = 1$ to $E_r$} \Comment{repair}
+  \State Train $f_W$ on $D_{retain\_sub}$
+\EndFor
+\State \Return $f_{W_u}$
+\end{algorithmic}
+\end{algorithm}
+
+Because $\mathbb{N}$ has the shape of a batch of inputs rather than of model weights, all seven noise families apply identically to both methods, and no family has to be excluded from part of the grid.
+
+\subsubsection{Noise families and variance matching}\label{sec:noise}
+Seven families are compared (Table~\ref{tab:noise}). All are zero-mean with standard deviation matched to $\sigma$, which is defined in normalised input units so that the same value means the same thing on colour and grayscale data. The families were chosen to span three properties of the sampled tensor: tail weight, sparsity and spatial correlation.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Noise families, variance-matched parameters, and the property each one probes.}
+\label{tab:noise}
+\begin{tabular}{P{2.7cm} P{5.2cm} P{1.9cm} P{4.6cm}}
+\toprule
+\textbf{Family} & \textbf{Definition (variance-matched)} & \textbf{Excess kurtosis} & \textbf{Property probed}\\
+\midrule
+Gaussian (baseline) & $\mathbb{N} \sim \mathcal{N}(0,\sigma^2)$ & $0$ & Reference point \cite{rizwan2026,tarun2024}\\
+Uniform & $\mathbb{N} \sim \mathcal{U}(-\sqrt{3}\sigma,\, \sqrt{3}\sigma)$ & $-1.2$ & Bounded, no outliers\\
+Rademacher & $\mathbb{N} = \pm\sigma$ with equal probability & $-2.0$ & All energy at the extremes\\
+Laplacian & $\mathbb{N} \sim \mathrm{Laplace}(0,\, \sigma/\sqrt{2})$ & $+3.0$ & Moderately heavy tails\\
+Student-$t$ ($\nu=5$) & $\mathbb{N} = \sigma\sqrt{(\nu-2)/\nu}\; t_\nu$, clipped at $\pm4\sigma$ & $+6.0$ ($+1.7$ realised) & Heavy tails\\
+Sparse impulse & $\pm a$ w.p.\ $p$, else $0$; $a=\sigma/\sqrt{p}$, $p\in\{0.01,0.05,0.1\}$ & $1/p-3$ & Sparsity: few large values\\
+Structured low-freq. & $\mathcal{N}(0,1)$ at $1/4$ resolution, bilinearly upsampled, rescaled to $\sigma$ & $\approx 0$ & Spatial correlation\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Student-$t$ uses $\nu=5$ rather than a smaller value so that the fourth moment exists and the excess kurtosis is finite, which keeps the variance-matched comparison well defined. The clipping at $\pm4\sigma$ that this family requires has a consequence the table must state: it removes precisely the tail mass that generates the high kurtosis, so the realised excess kurtosis of the drawn tensor is $+1.7$ rather than the $+6.0$ of the unclipped distribution, placing it below Laplacian on the tail-weight axis. The measured statistic, not the theoretical one, describes the tensor the model actually sees, and it is the measured value that is reported throughout. The heavy-tail end of the design is therefore occupied by sparse impulse noise, whose realised excess kurtosis of $+17.1$ matches its theoretical value because it is not clipped. Every family's realised moments are verified before use and reported in the results chapter. Rademacher and structured low-frequency noise sit at the two extremes of the design: the first has no spatial structure and no tail at all, the second is smooth and correlated. Since the reference paper observes that learned and random noise matrices look visually indistinguishable \cite{rizwan2026}, a family that is visually and statistically distinct from all of them is a useful probe.
+
+\subsubsection{Objective of the study}
+This is an empirical study; we are not proposing a new unlearning algorithm. The primary objective is to determine whether the sampling distribution of $\mathbb{N}$ is a meaningful design choice, and if so, which families are preferable and under what conditions. A secondary, diagnostic objective follows from the reference paper reporting no privacy or membership-inference metric at all: by measuring residual class information alongside accuracy, we test whether any of these noise families removes class knowledge or merely suppresses it at the output, a distinction shown to matter by recent work \cite{zheng2026,hatami2026}. Applying the same families to model parameters rather than to inputs is a natural extension but is left as future work, since it would no longer be a faithful reproduction of the reference methods.
+
+\subsection{Model Architecture}
+
+The contribution lies in the unlearning pipeline rather than in a new network, so the architectures are the substrate on which unlearning is performed. We use three of the four architectures evaluated in the reference paper \cite{rizwan2026}, which keeps our results directly comparable with its published tables.
+
+\textbf{ResNet-18} \cite{he2016} is the primary architecture. It uses four stages of residual blocks with $[2,2,2,2]$ basic blocks and widths $[64,128,256,512]$, each block being two $3\times3$ convolutions with batch normalisation and an identity skip connection, followed by global average pooling and one fully connected layer ($\approx$11.2M parameters). We use the CIFAR variant, in which the ImageNet stem is replaced by a single $3\times3$ stride-1 convolution and the initial max-pooling is removed, so $32\times32$ inputs are not downsampled too early. It is the most widely reported architecture in our literature review \cite{tarun2024,kodge2024,fan2024,le2026} and is the reference paper's main model.
+
+\textbf{AllCNN} \cite{springenberg2015} removes both pooling and fully connected layers: downsampling is done by strided convolutions and classification by global average pooling over the final feature maps ($\approx$1.4M parameters). It is the reference paper's second CIFAR-10 architecture, and its small size is informative here because a fixed perturbation magnitude disturbs a small network more sharply than a large one. The reference paper also uses noticeably lower impair and repair learning rates for AllCNN (0.009 and 0.001 against 0.02 and 0.01 for ResNet-18), which suggests it is the more sensitive of the two and therefore the more likely to separate the noise families.
+
+\textbf{MobileNetV2} \cite{sandler2018} is built from inverted residual blocks with depthwise separable convolutions and linear bottlenecks. It is structurally different from both of the above and is the reference paper's CIFAR-100 architecture alongside ResNet-18. Including it tests whether a noise family that helps on standard convolutions still helps when the convolutions are factorised.
+
+Using architectures of very different size and structure lets us check whether any effect of the noise family is a property of the method or an artefact of one network. All three were implemented and MobileNetV2 was calibrated alongside the other two, but it is carried into the full noise-family sweep only where that calibration succeeds (Section~\ref{sec:results}); the architecture-generalisation claim in the results is accordingly made on ResNet-18 and AllCNN. The Vision Transformer, the fourth architecture in the reference paper, is omitted because it is only used there for the VGGFace100 dataset, which is outside our data selection.
+
+\subsection{Dataset and Preprocessing}
+
+\subsubsection{Datasets}
+Three datasets are used (Table~\ref{tab:data}), all of which appear in the reference paper's benchmark set. CIFAR-10 \cite{cifar} is the primary benchmark and carries the full noise sweep. CIFAR-100 \cite{cifar} adds a many-class setting with far fewer images per class and supports large multi-class forget sets. Fashion-MNIST \cite{fmnist} is grayscale and cheap to train on, which lets us run the widest set of configurations. All three are class-balanced, so every forget class removes the same amount of data and differences between noise families cannot be attributed to forget-set size.
+
+\begin{table}[h]
+\centering\small
+\caption{Datasets and splits. The validation set is carved out of the official training split.}
+\label{tab:data}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Dataset} & \textbf{Size} & \textbf{Ch.} & \textbf{Classes} & \textbf{Train} & \textbf{Val} & \textbf{Test} & \textbf{Per class (train)}\\
+\midrule
+CIFAR-10      & $32\times32$ & 3 & 10  & 45,000 & 5,000 & 10,000 & 4,500\\
+CIFAR-100     & $32\times32$ & 3 & 100 & 45,000 & 5,000 & 10,000 & 450\\
+Fashion-MNIST & $28\times28$ & 1 & 10  & 55,000 & 5,000 & 10,000 & 5,500\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Splits and forget sets}
+The official training split is divided into training and validation by a fixed stratified split, so class balance is preserved and the same split is reused in every run. The official test split is untouched and used only for final reporting. For a forget set $\mathcal{Y}_f$ the training data partitions into $D_{forget}$ and $D_{retain}$, and the test data into $D_{test,f}$ and $D_{test,r}$.
+
+We follow the reference paper's forgetting protocol so that our results line up with its tables. For the 10-class datasets we run $|\mathcal{Y}_f| \in \{1,2,3,6\}$, and for CIFAR-100 we run $|\mathcal{Y}_f| \in \{20,40,60\}$. The reference paper draws five random class subsets for each multi-class setting and reports their mean \cite{rizwan2026}; we do the same, and additionally extend it to the single-class case by running five different forget classes rather than one, since a single class would leave us unable to separate a noise effect from a class effect. Subsets are fixed per seed and reused across every noise family, so two families are always compared on identical forget sets.
+
+The retain subset $D_{retain\_sub}$ is likewise fixed per seed and reused across noise families, which keeps the repair step identical between them. This matters because the repair step is shared by both methods and would otherwise be a second, uncontrolled source of variation.
+
+\subsubsection{Preprocessing}
+Images are converted to tensors in $[0,1]$ and normalised per channel using statistics computed on the training split only, so no test information leaks into training. Training augmentation is random crop with 4-pixel reflection padding plus random horizontal flip for the CIFAR datasets, and random crop only for Fashion-MNIST, where horizontal flipping is not label-preserving for several clothing categories. Validation and test data receive normalisation only.
+
+Two rules are specific to this study. First, augmentation is disabled during the impair and repair steps, because random crops and flips would add uncontrolled variation on top of the noise we are isolating. Second, $\mathbb{N}$ is generated directly in normalised space and is never passed through the normalisation transform, since it is a synthetic tensor rather than an image; this ensures a given $\sigma$ has the same meaning across datasets with different channel statistics.
+
+\subsection{Training Configuration}
+
+\subsubsection{Original and gold-standard training}
+Original models (S1) and retrained gold standards (S2) use identical settings (Table~\ref{tab:train}), so any difference between them comes from the removed class rather than the recipe. We use SGD with Nesterov momentum, following standard practice in the unlearning literature.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Training configuration for the original and retrained models.}
+\label{tab:train}
+\begin{tabular}{P{4.4cm} P{5.1cm} P{5.1cm}}
+\toprule
+\textbf{Setting} & \textbf{CIFAR-10 / CIFAR-100} & \textbf{Fashion-MNIST}\\
+\midrule
+Optimiser & SGD, Nesterov momentum 0.9 & SGD, Nesterov momentum 0.9\\
+Initial learning rate & 0.1 & 0.05\\
+Schedule & Cosine annealing to 0, 5-epoch warm-up & Cosine annealing to 0\\
+Weight decay ($L_2$) & $5\times10^{-4}$ & $5\times10^{-4}$\\
+Batch size & 128 & 128\\
+Epochs (converged) & 150 & 60\\
+Epochs (paper-matched) & 40 & ---\\
+Loss & Cross-entropy & Cross-entropy\\
+Initialisation & He (Kaiming) normal & He (Kaiming) normal\\
+Mixed precision & Enabled (AMP) & Enabled (AMP)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Stability and overfitting control}
+Each measure below is applied identically to every noise family, so none of them can favour one over another. Augmentation and $L_2$ weight decay regularise base training. Cosine annealing with warm-up avoids the loss spikes a constant high learning rate produces early on. Validation accuracy is checked each epoch and the best checkpoint retained, giving the effect of early stopping without truncating training.
+
+The impair step is the least stable part of the pipeline because it deliberately uses a high learning rate, and the reference paper's own ablation confirms this: at an impair learning rate of 1.0, ResNet-18 retain accuracy collapses from 79.55\% to 11.14\% \cite{rizwan2026}. We therefore apply gradient-norm clipping at 1.0 during impair and checkpoint the model immediately before it. A run is flagged as diverged if post-repair retain accuracy falls below half the original model's, and diverged runs are reported as failures for that noise family and magnitude rather than discarded, since a family that diverges frequently is itself a result.
+
+\subsubsection{Unlearning configuration}
+The unlearning hyperparameters (Table~\ref{tab:unlearn}) are taken from the reference paper's reported settings for each dataset and architecture \cite{rizwan2026}; the two values it does not report are marked as such in the table, and we adopt the corresponding UNSIR values so that nothing is left unspecified. They are held fixed across all noise families and are not re-tuned per family. This is deliberate: tuning each family separately would confound the shape of the distribution with the quality of its tuning, and the question being asked is what happens when the Gaussian sampler is replaced inside an existing, already-tuned pipeline.
+
+\paragraph{Calibration of the operating point.} Two of these values could not be carried
+over unchanged, and because they interact they are calibrated together.
+
+The first is the impair learning rate. At the reference paper's published rate the impair
+step leaves forget accuracy essentially untouched on a properly trained base model:
+measured on CIFAR-10 with ResNet-18, the fraction of noise samples assigned to the forget
+class moves from 16.4\% before the step to 15.6\% after it, and forget accuracy remains
+above 96\%. Five gradient steps at that rate do not perturb an 11.2M-parameter network,
+whatever the noise contains. Following the published setting literally therefore leaves no
+forgetting to measure and no experiment to run.
+
+The second is the repair budget. Raising the impair rate alone drives forget accuracy to
+zero but costs 26 points of retained-class accuracy, and a rate sweep carried out at the
+published repair budget suggested that four of our five configurations had no usable
+operating point at all: on AllCNN no rate reached the target before the network collapsed,
+and the apparent minimum of 60.2\% forget accuracy coincided with retained accuracy of
+52.3\%. That conclusion proved to be an artefact of the budget rather than a property of
+the method. The reference paper repairs for one epoch over a 1{,}000-sample retain subset,
+which at batch size 250 is four gradient steps. Holding the impair rate fixed and varying
+only that budget on CIFAR-10 with ResNet-18, forget accuracy stays at 0.00\% at every
+setting while retained-class test accuracy rises from 68.79\% at four steps to 76.02\% at
+eight, 84.14\% at twenty and 88.63\% at forty. The forgetting induced by the impair step is
+permanent; the collateral damage to the retained classes is not, and four gradient steps
+are simply too few to undo it. On AllCNN the size of the repair set governs forgetting
+itself: enlarging it from 1{,}000 to 5{,}000 samples lowers forget accuracy from 60.20\% to
+5.00\% at a single repair epoch, because re-establishing the decision boundary over the
+retained classes is what displaces the forgotten one.
+
+The impair rate and the repair budget are consequently calibrated jointly, once per dataset
+and architecture, on the Gaussian baseline at $\sigma=1$. The grid spans six impair rates,
+two repair-set sizes and four repair-epoch counts; the selected point is the one reaching
+the reference paper's own target of near-zero test forget accuracy at the highest test
+retained accuracy, with ties broken towards fewer gradient steps. Points at which the
+network has collapsed below half its original accuracy are excluded, because forget
+accuracy stops being a measure of forgetting once the model has stopped classifying: a
+collapsed AllCNN reports 97.2\% forget accuracy at 0.3\% retained accuracy purely because
+it emits the forgotten label for every input. Calibration uses forget classes that are not
+reused as evaluation subsets, so the operating point is not tuned on the data it is later
+judged on. Table~\ref{tab:operating}, reported with the results in Section~\ref{sec:results}, gives the selected points beside the published
+settings.
+
+This is a documented deviation from the reference paper's configuration, and it is the only
+one that touches the unlearning hyperparameters. It is made because the published settings
+do not reproduce the published behaviour: at those settings the method does not forget, and
+at a corrected impair rate alone it does not retain. The calibrated point satisfies both
+halves of the paper's own claim. Two experiments keep the published values unaltered and
+report the consequences as findings in their own right: E1 reproduces the reference table
+at the published rates, and P1 repeats the entire noise sweep at the published repair
+budget, so that the effect of the deviation on every reported comparison can be read
+directly rather than argued.
+
+Once calibrated, the operating point is held fixed across every noise family and every
+magnitude, so the sampling distribution remains the only variable in the comparison.
+Holding forget accuracy at the same near-zero target for every family also sharpens that
+comparison: with forgetting pinned, retained-class accuracy becomes the discriminating
+metric, and the question the sweep answers is which family costs least utility at equal
+forgetting.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Unlearning hyperparameters, taken from the reference paper and held fixed across noise families.}
+\label{tab:unlearn}
+\begin{tabular}{P{4.7cm} P{10.3cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value}\\
+\midrule
+Impair / repair learning rate & CIFAR-10 ResNet-18: 0.02 / 0.01; CIFAR-10 AllCNN: 0.009 / 0.001; CIFAR-100 ResNet-18: 0.00065 / 0.0001; CIFAR-100 MobileNetV2: 0.0007 / 0.0001; Fashion-MNIST ResNet-18: 0.02 / 0.01\\
+Impair epochs & 1\\
+Repair epochs $E_r$ & 1 (CIFAR-10, Fashion-MNIST); 2 (CIFAR-100)\\
+Batch size & 250 (CIFAR-10; reference paper does not state a value for Fashion-MNIST, so we reuse it)\\
+$D_{retain\_sub}$ & 1{,}000 samples drawn from $D_{all}$ (CIFAR-10, Fashion-MNIST); 100 per class (CIFAR-100)\\
+Noise batches & 1 (CIFAR-10, Fashion-MNIST: a single batch per forget class); 5 (CIFAR-100)\\
+Noise regularisation $\alpha$ & Not reported in the reference paper; we use 0.1, the value used by UNSIR \cite{tarun2024}, and report a sensitivity check (USI(F)R only)\\
+Noise magnitude $\sigma$ & Swept over $\{0.25, 0.5, 1.0, 2.0\}$; $\sigma=1.0$ reproduces the reference setting\\
+Random seeds & 3 (0, 1, 2); results reported as mean $\pm$ standard deviation\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The reference paper's Appendix~B ablation shows retain accuracy saturating beyond roughly 30\% of $D_{retain}$, and it settles on 20\% (1,000 samples) for CIFAR-10 \cite{rizwan2026}. Our own measurements do not reproduce that saturation: as reported above, the repair-set size continues to govern retained accuracy, and on AllCNN forgetting itself, well beyond that point. The retain-subset size is therefore calibrated jointly with the repair budget rather than adopted as a published constant. It is held fixed across noise families once calibrated, so it is not a variable of the comparison.
+
+\subsubsection{Experiment grid}
+A full factorial sweep is beyond our compute budget, so the grid is tiered: depth on the primary configuration, breadth elsewhere (Table~\ref{tab:grid}). This is the grid as planned. The counts actually executed depart from it in two places --- the CIFAR-100 arm of Tier 3 was reduced to ResNet-18 after its calibration failed, and the relearn and probe subsets were run at three seeds rather than five --- so the executed stages and their realised run counts are listed separately in Table~\ref{tab:stages}.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Tiered experiment grid. Unlearning runs take seconds each; cost is dominated by the retrained gold standards.}
+\label{tab:grid}
+\begin{tabular}{P{0.9cm} P{3.8cm} P{5.5cm} P{1.7cm} P{1.6cm}}
+\toprule
+\textbf{Tier} & \textbf{Configuration} & \textbf{Varied} & \textbf{Unlearn runs} & \textbf{Trainings}\\
+\midrule
+1 & CIFAR-10, ResNet-18 & 7 noises $\times$ 4 magnitudes $\times$ 2 methods $\times$ 5 subsets $\times$ 3 seeds, at $|\mathcal{Y}_f|=1$ & 840 & 11\\
+2 & CIFAR-10, ResNet-18 + AllCNN & 7 noises $\times$ 2 methods $\times$ $|\mathcal{Y}_f|\in\{2,3,6\}$ $\times$ 5 subsets $\times$ 3 seeds, best magnitude & 630 & 14\\
+3 & CIFAR-100 (ResNet-18, MobileNetV2), Fashion-MNIST (ResNet-18) & 7 noises $\times$ 2 methods $\times$ forget counts $\times$ 3 subsets $\times$ 2 seeds, best magnitude & 588 & 22\\
+\midrule
+\multicolumn{3}{r}{\textbf{Total}} & \textbf{2,058} & \textbf{47}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because relearn time is by far the most expensive metric to compute, requiring up to 110 retraining epochs per run, the metrics are themselves tiered. The cheap metrics (forget accuracy, retain accuracy, weight distance, unlearning time) are computed for every run. Relearn time, the membership-inference attacks and the representation probes are computed for a subset: all noise families at the best magnitude, for $|\mathcal{Y}_f|\in\{1,6\}$, across three seeds.
+
+\subsubsection{Implementation and hardware}
+All code is written in PyTorch with \texttt{torchvision} data loaders. Randomness is controlled by seeding Python, NumPy and PyTorch and by enabling deterministic cuDNN algorithms. Noise draws use a separate generator seeded independently from the data pipeline, so that changing the noise family does not shift the batch sequence, which would otherwise confound the comparison. Every run writes a JSON record of its full configuration and all metrics; the S5 comparison is built from these records.
+
+Experiments run on an NVIDIA RTX 3080 (10\,GB) with mixed precision, using Kaggle notebooks as a secondary environment. Running on Kaggle also matches the reference paper, which reports all of its experiments as having been performed there \cite{rizwan2026}. Memory is not a binding constraint at these input resolutions: ResNet-18 on $32\times32$ inputs at batch size 128 uses under 2\,GB, so the budget is set by time rather than by capacity.
+
+Based on measured single-epoch timings, a 150-epoch ResNet-18 run on CIFAR-10 or CIFAR-100 takes roughly 25 minutes, AllCNN roughly 10 minutes, MobileNetV2 roughly 35 minutes, and a 60-epoch Fashion-MNIST run roughly 6 minutes; the 40-epoch paper-matched models take about 7 minutes each. The 47 training runs therefore come to approximately 15--18 GPU-hours, which dominates the budget. Each unlearning run itself takes only a few seconds, so the remaining cost sits almost entirely in relearn time, which is why that metric is restricted to the subset described above. We record which hardware produced each timing so that wall-clock numbers are never compared across devices.
+
+\subsection{Evaluation Metrics}\label{sec:metrics}
+
+We report every metric used by the reference paper, so that our reproduction is directly checkable against it, and add three more that it does not report. Table~\ref{tab:metrics} marks which is which.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Evaluation metrics. ``Ref.'' marks metrics reported in the reference paper; ``New'' marks our additions.}
+\label{tab:metrics}
+\begin{tabular}{P{1.9cm} P{4.3cm} P{1.1cm} P{2.0cm} P{4.9cm}}
+\toprule
+\textbf{Axis} & \textbf{Metric} & \textbf{Source} & \textbf{Target} & \textbf{Why it is included}\\
+\midrule
+\multirow{2}{*}{Forgetting}
+ & Forget accuracy $Acc_f$ & Ref. & $\approx 0$ & Whether the class is still predicted\\
+ & Test forget accuracy & New & $\approx 0$ & Checks forgetting generalises past seen samples\\
+\midrule
+\multirow{2}{*}{Utility}
+ & Retain accuracy $Acc_r$ & Ref. & Close to original & Cost of unlearning to the rest of the model\\
+ & Gap to gold standard & New & $\rightarrow 0$ & Compares against retraining, not the original\\
+\midrule
+\multirow{2}{*}{Efficiency}
+ & Time to unlearn (s) & Ref. & Low & Noise time $+$ impair $+$ repair\\
+ & Speed-up over retraining & Ref. & High & Places the saving in context\\
+\midrule
+\multirow{2}{*}{Robustness}
+ & Relearn time $R_t$ (epochs) & Ref. & High & Slow relearning implies the information is gone\\
+ & Weight distance $W_D$ & Ref. & Comparable to retrain & $\lVert\theta_{orig}-\theta_{unl}\rVert_2$: how far the weights actually moved\\
+\midrule
+\multirow{3}{*}{\parbox{1.9cm}{\raggedright Privacy and residual info}}
+ & MIA (confidence SVM; U-LiRA on a subset) & New & Matches gold standard & The reference paper reports no privacy metric at all\\
+ & Forget-class bias shift, BSC & New & Stable & Detects forgetting faked by head suppression \cite{zheng2026}\\
+ & Linear probe and $k$-means on features & New & At chance & Detects class structure surviving in representations \cite{hatami2026,le2026}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Justification}
+Forget and retain accuracy are reported by every paper in our review, and we include them so our numbers can be placed beside published ones. They are not sufficient alone. We add the gap to the retrained gold standard rather than to the original model, because the retrained model is the behaviour being imitated: a method that exceeds retraining on retain accuracy is not better, it is different.
+
+Weight distance and relearn time are the reference paper's own robustness metrics and we keep both. Weight distance is particularly informative for this study, since it directly measures how far a given noise family moves the parameters. If two families reach the same forget accuracy but one moves the weights far less, that is evidence it is doing something shallower. Relearn time probes the same question behaviourally: if a few fine-tuning epochs restore forget accuracy, the class was suppressed rather than erased.
+
+The privacy and residual-information metrics are what make this more than a speed comparison, and they follow from the research gap identified in Phase~2. The reference paper reports no membership-inference result, so the privacy behaviour of USI(F)R and DNF is currently unmeasured, let alone the privacy behaviour of different noise families. Zheng et al.\ \cite{zheng2026} showed that lowering the forget class's final-layer bias is enough to satisfy the usual accuracy metrics; tracking the bias shift and the Bias Stability Coefficient lets us separate genuine removal from that shortcut. A linear probe and a $k$-means clustering attack on penultimate-layer features test whether the forgotten class remains separable in representation space, which Hatami et al.\ \cite{hatami2026} and Le et al.\ \cite{le2026} found to be true of several published methods. For membership inference we use the cheap confidence-based SVM attack of Kodge et al.\ \cite{kodge2024} on the metric subset, plus the stronger U-LiRA attack \cite{hayes2024} on a small number of configurations, since weak attacks are known to overstate how much was forgotten.
+
+Because these metrics trade off against one another, we additionally report the composite score $Acc_r \times (100 - Acc_f) \times \mathrm{MIA}$ used by Kodge et al.\ \cite{kodge2024} for ranking, always alongside its components so the trade-off stays visible.
+
+\subsubsection{Statistical reporting}
+Every configuration is run with three seeds and averaged over five class subsets, and we report mean and standard deviation throughout. Variance matters as much as the mean here: Foster et al.'s method was found to vary widely across forget classes \cite{kodge2024}, and a noise family that performs well on average but unpredictably is not useful in practice. To claim that a noise family differs from the Gaussian baseline we use a paired comparison across matched (seed, class subset) pairs with a Wilcoxon signed-rank test, and report effect sizes rather than $p$-values alone, given the small number of seeds.

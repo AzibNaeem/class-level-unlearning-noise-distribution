@@ -1,0 +1,89 @@
+\section{Introduction}\label{sec:intro}
+
+\textbf{Importance.} Modern perception systems are trained on very large collections of
+images, and a lot of those images contain people: faces, homes, number plates, medical scans.
+Once such data is used for training, the model does not just ``use'' it and move on. Deep
+networks memorise parts of their training data, and this memorisation can be exploited.
+Membership inference attacks can tell whether a specific sample was in the training
+set~\cite{shokri2017}, and extraction attacks have recovered verbatim training data from
+deployed models~\cite{carlini2021}. At the same time, laws such as the GDPR (Article 17, the
+``right to erasure'')~\cite{voigt2017} and the CCPA~\cite{goldman2020} give individuals the
+right to ask for their data to be deleted. Deleting a row from a database is easy. Removing
+the influence of that row from a trained network is not. If the only way to comply is to
+retrain from scratch every time a request arrives, the cost quickly becomes impossible for
+large vision models. This is why machine unlearning has become an active research area in the
+last few years.
+
+\textbf{Background.} Machine unlearning was first framed by Cao and Yang~\cite{cao2015} as
+making a system forget specific training data. Methods today fall into two broad families.
+\emph{Exact} unlearning changes how the model is trained so that deletion is cheap later;
+SISA~\cite{bourtoule2021} is the best-known example, where data is sharded and only the
+affected shard is retrained. \emph{Approximate} unlearning takes an already trained model and
+edits it so that it behaves like a model that never saw the forget data. Most recent work is
+approximate, and a common setting is \emph{class-level} unlearning, where an entire class (for
+example, all images of one person in a face recogniser) must be removed while the other
+classes keep working.
+
+One line of approximate methods uses \emph{noise} as the forgetting tool. Huang et
+al.~\cite{huang2021} showed that error-minimising noise can make images ``unlearnable''. Tarun
+et al.~\cite{tarun2024} flipped the idea and learned an error-maximising noise for the forget
+class, then used it in a short \emph{impair} step followed by a \emph{repair} step on retained
+data (UNSIR). Chundawat et al.~\cite{chundawat2023zero} extended this to a zero-shot setting
+with error-minimising and error-maximising noise. Most recently, Rizwan et
+al.~\cite{rizwan2026} proposed two class-level methods: USI(F)R, a single-impair / few-repair
+procedure, and Direct Noise Forget (DNF), which skips the noise-learning step entirely and
+uses a normally distributed noise matrix directly. Across four models and ten datasets they
+reduced forget-class accuracy to 0\% while keeping retained accuracy, and DNF cut unlearning
+time from 92 seconds to about 1.5 seconds.
+
+\textbf{Problem statement.} All of these noise-based methods treat the noise itself as a fixed
+design choice. UNSIR initialises its noise from $\mathcal{N}(0,1)$~\cite{tarun2024}, and DNF
+injects Gaussian noise~\cite{rizwan2026}. Nobody has checked whether the \emph{kind} of noise
+matters. It is not obvious that it should not: a heavy-tailed distribution concentrates the
+damage in a few large perturbations, a sparse impulse pattern touches only some values, and a
+spatially correlated pattern carries structure that white noise does not. Each of these could
+change how completely a class is forgotten, how much of the remaining model survives, and how
+much trace of the forgotten class is left behind.
+
+\textbf{Research gap.} The literature reviewed in Section~\ref{sec:litreview} shows three
+things. First, noise-based unlearning is fast and gives near-zero forget accuracy, but every
+study uses one noise family. Second, recent work shows that 0\% forget accuracy on its own can
+be misleading: forgetting can come from a shifted classification-head bias rather than real
+removal of class information~\cite{zheng2026,hatami2026}, and weak membership-inference tests
+can overstate how much was forgotten~\cite{hayes2024}. Third, in the related problem of
+noisy-label correction, the best unlearning method has been shown to depend on the
+\emph{structure} of the noise~\cite{santana2026}. Put together, there is no study of how the
+noise distribution affects noise-induced class unlearning, and no study that evaluates such
+methods beyond output accuracy under different noise types.
+
+\textbf{Evidence.} The motivation is not only theoretical. Rizwan et al.\ report that DNF
+brings unlearning time down from 92\,s to 1.5\,s, roughly 60 times faster~\cite{rizwan2026},
+which makes noise injection very attractive in practice, so its failure modes matter. Kodge et
+al.\ found that UNSIR's retain accuracy and membership-inference behaviour vary a lot between
+datasets and architectures when reproduced under a common protocol~\cite{kodge2024}.
+DECAF~\cite{le2026} shows that input noise combined with other terms can push forget-class
+accuracy down to 0.10\% on CIFAR-10, while a simple clustering attack can still recover class
+structure from many other unlearned models. These results suggest the noise mechanism is
+powerful but understudied.
+
+\textbf{Aim.} The aim of this project is to measure how the distribution of injected noise
+affects the effectiveness, efficiency and fidelity of class-level machine unlearning, using
+the USI(F)R and DNF methods of Rizwan et al.~\cite{rizwan2026} as the base.
+
+\subsection{Objectives}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Reproduce USI(F)R and DNF with the original Gaussian noise on the selected
+image-classification benchmarks and architectures, and confirm that our numbers are close to
+the published ones.
+\item Implement a set of alternative noise families with magnitudes matched by variance so the
+comparison is fair.
+\item Evaluate every configuration on forget accuracy, retain accuracy, test accuracy,
+unlearning time, relearn time and membership-inference score, for both single-class and
+multi-class unlearning.
+\item Add checks that look past the output layer, namely the forgotten-class bias
+shift~\cite{zheng2026} and a feature-space probe, to see whether different noises remove class
+information or only hide it.
+\item Report which noise families help, hurt, or make no difference, and give practical
+guidance on choosing noise for noise-based unlearning.
+\end{enumerate}

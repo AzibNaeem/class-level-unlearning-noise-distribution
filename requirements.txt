@@ -1,0 +1,15 @@
+# Install PyTorch from the CUDA index first:
+#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+# The remaining packages come from PyPI.
+
+torch==2.11.0
+torchvision==0.26.0
+numpy>=1.26,<3
+scipy>=1.11
+pandas>=2.1
+scikit-learn>=1.4
+matplotlib>=3.8
+tqdm>=4.66
+jupyter>=1.0
+ipykernel>=6.29
+nbformat>=5.9

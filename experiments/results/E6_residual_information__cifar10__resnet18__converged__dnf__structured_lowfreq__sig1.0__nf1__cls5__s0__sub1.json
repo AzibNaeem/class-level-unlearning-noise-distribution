@@ -1,0 +1,66 @@
+{
+  "experiment": "E6_residual_information",
+  "dataset": "cifar10",
+  "architecture": "resnet18",
+  "method": "dnf",
+  "noise_family": "structured_lowfreq",
+  "sigma": 1.0,
+  "forget_classes": [
+    5
+  ],
+  "seed": 0,
+  "subset_index": 1,
+  "base_variant": "converged",
+  "config": {
+    "noise": {
+      "family": "structured_lowfreq",
+      "sigma": 1.0,
+      "sparse_p": 0.05,
+      "student_df": 5
+    },
+    "reference_probes": {
+      "original": {
+        "mia_score": 1.05,
+        "mia_attack_accuracy": 56.49999999999999,
+        "probe_forget_accuracy": 91.37931034482759,
+        "probe_retain_accuracy": 94.29604897050639,
+        "probe_chance_level": 10.0,
+        "kmeans_nmi": 0.8850846094018333,
+        "kmeans_forget_cluster_purity": 92.11822660098522,
+        "kmeans_forget_prior": 10.15
+      }
+    }
+  },
+  "metrics": {
+    "mia_score": 88.05,
+    "mia_attack_accuracy": 53.825,
+    "forget_bias_mean": 0.008731933310627937,
+    "forget_bias_shift": -0.013950599357485771,
+    "retain_bias_mean": -0.0009963307529687881,
+    "bias_stability_coefficient": 0.9326249957084656,
+    "bias_restored_forget_accuracy": 28.288888888888888,
+    "probe_forget_accuracy": 83.49753694581281,
+    "probe_retain_accuracy": 93.01613800779076,
+    "probe_chance_level": 10.0,
+    "kmeans_nmi": 0.8072175045685722,
+    "kmeans_forget_cluster_purity": 62.22222222222222,
+    "kmeans_forget_prior": 10.15
+  },
+  "timings": {},
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "cuda_version": "12.8",
+    "cudnn_version": 91900,
+    "torchvision": "0.26.0+cu128",
+    "gpu_name": "NVIDIA GeForce RTX 3080",
+    "gpu_memory_gb": 10.0,
+    "gpu_capability": "8.6",
+    "driver_version": "617.14"
+  },
+  "diverged": false,
+  "error": null
+}

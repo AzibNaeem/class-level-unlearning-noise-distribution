@@ -1,0 +1,138 @@
+{
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "cuda_version": "12.8",
+    "cudnn_version": 91900,
+    "torchvision": "0.26.0+cu128",
+    "gpu_name": "NVIDIA GeForce RTX 3080",
+    "gpu_memory_gb": 10.0,
+    "gpu_capability": "8.6",
+    "driver_version": "617.14"
+  },
+  "noise_verification": [
+    {
+      "family": "gaussian",
+      "expected_excess_kurtosis": 0.0,
+      "mean": -0.00039560877485200763,
+      "std": 0.9993545413017273,
+      "excess_kurtosis": -0.006632804870605469,
+      "skewness": -0.001365971053019166,
+      "abs_max": 4.917165279388428,
+      "fraction_zero": 0.0
+    },
+    {
+      "family": "uniform",
+      "expected_excess_kurtosis": -1.2,
+      "mean": -0.0006271295715123415,
+      "std": 0.9999058246612549,
+      "excess_kurtosis": -1.199475884437561,
+      "skewness": -6.092529292800464e-05,
+      "abs_max": 1.7320499420166016,
+      "fraction_zero": 0.0
+    },
+    {
+      "family": "rademacher",
+      "expected_excess_kurtosis": -2.0,
+      "mean": 0.0008341471548192203,
+      "std": 1.000000238418579,
+      "excess_kurtosis": -1.9999972581863403,
+      "skewness": -0.00166829745285213,
+      "abs_max": 1.0,
+      "fraction_zero": 0.0
+    },
+    {
+      "family": "laplacian",
+      "expected_excess_kurtosis": 3.0,
+      "mean": 0.0005333481240086257,
+      "std": 1.0006368160247803,
+      "excess_kurtosis": 3.0611348152160645,
+      "skewness": 0.0031978331971913576,
+      "abs_max": 9.358087539672852,
+      "fraction_zero": 0.0
+    },
+    {
+      "family": "student_t(nu=5)",
+      "expected_excess_kurtosis": 6.0,
+      "mean": -8.886369862182164e-09,
+      "std": 0.9999998807907104,
+      "excess_kurtosis": 1.7142648696899414,
+      "skewness": -0.012779654003679752,
+      "abs_max": 4.100019931793213,
+      "fraction_zero": 0.0
+    },
+    {
+      "family": "sparse_impulse(p=0.05)",
+      "expected_excess_kurtosis": 17.0,
+      "mean": 0.0006312142359092832,
+      "std": 0.9975993633270264,
+      "excess_kurtosis": 17.096376419067383,
+      "skewness": 0.010817107744514942,
+      "abs_max": 4.4721360206604,
+      "fraction_zero": 0.9502398371696472
+    },
+    {
+      "family": "structured_lowfreq",
+      "expected_excess_kurtosis": 0.0,
+      "mean": 1.3504177331924438e-08,
+      "std": 1.0,
+      "excess_kurtosis": 0.33130788803100586,
+      "skewness": -0.00503668375313282,
+      "abs_max": 5.692732334136963,
+      "fraction_zero": 0.0
+    }
+  ],
+  "training_measurements": [
+    {
+      "dataset": "cifar10",
+      "architecture": "resnet18",
+      "parameters": 11173962,
+      "seconds_per_epoch": 7.969303566666592,
+      "converged_epochs": 150,
+      "converged_minutes": 19.92325891666648
+    },
+    {
+      "dataset": "cifar10",
+      "architecture": "allcnn",
+      "parameters": 1408234,
+      "seconds_per_epoch": 4.610285733332906,
+      "converged_epochs": 150,
+      "converged_minutes": 11.525714333332266
+    },
+    {
+      "dataset": "fashion_mnist",
+      "architecture": "resnet18",
+      "parameters": 11172810,
+      "seconds_per_epoch": 8.177438166666738,
+      "converged_epochs": 60,
+      "converged_minutes": 8.177438166666738
+    }
+  ],
+  "unlearning_measurements": [
+    {
+      "method": "dnf",
+      "total_seconds": 0.696274000001722,
+      "noise_seconds": 0.0002013000012084376,
+      "impair_seconds": 0.4341628000001947,
+      "repair_seconds": 0.25147890000152984
+    },
+    {
+      "method": "usifr",
+      "total_seconds": 4.649804500000755,
+      "noise_seconds": 4.080564699997922,
+      "impair_seconds": 0.3152165999999852,
+      "repair_seconds": 0.25136660000134725
+    },
+    {
+      "method": "unsir",
+      "total_seconds": 4.442150200000469,
+      "noise_seconds": 3.8734212999988813,
+      "impair_seconds": 0.3147911000014574,
+      "repair_seconds": 0.2514334000006784
+    }
+  ],
+  "projection": {}
+}

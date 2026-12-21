@@ -1,0 +1,71 @@
+{
+  "experiment": "E6_residual_information",
+  "dataset": "cifar10",
+  "architecture": "resnet18",
+  "method": "usifr",
+  "noise_family": "structured_lowfreq",
+  "sigma": 1.0,
+  "forget_classes": [
+    0,
+    4,
+    5,
+    6,
+    8,
+    9
+  ],
+  "seed": 0,
+  "subset_index": 2,
+  "base_variant": "converged",
+  "config": {
+    "noise": {
+      "family": "structured_lowfreq",
+      "sigma": 1.0,
+      "sparse_p": 0.05,
+      "student_df": 5
+    },
+    "reference_probes": {
+      "original": {
+        "mia_score": 0.8500000000000001,
+        "mia_attack_accuracy": 57.199999999999996,
+        "probe_forget_accuracy": 94.77707006369427,
+        "probe_retain_accuracy": 92.88753799392097,
+        "probe_chance_level": 10.0,
+        "kmeans_nmi": 0.8850846094018333,
+        "kmeans_forget_cluster_purity": 99.48586118251927,
+        "kmeans_forget_prior": 58.875
+      }
+    }
+  },
+  "metrics": {
+    "mia_score": 97.15,
+    "mia_attack_accuracy": 55.1,
+    "forget_bias_mean": -0.011015566065907478,
+    "forget_bias_shift": -0.006446174345910549,
+    "retain_bias_mean": 0.016464609652757645,
+    "bias_stability_coefficient": -3.6474454402923584,
+    "bias_restored_forget_accuracy": 48.75925925925926,
+    "probe_forget_accuracy": 92.52653927813164,
+    "probe_retain_accuracy": 92.27963525835867,
+    "probe_chance_level": 10.0,
+    "kmeans_nmi": 0.7097503123250566,
+    "kmeans_forget_cluster_purity": 99.1869918699187,
+    "kmeans_forget_prior": 58.875
+  },
+  "timings": {},
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "cuda_version": "12.8",
+    "cudnn_version": 91900,
+    "torchvision": "0.26.0+cu128",
+    "gpu_name": "NVIDIA GeForce RTX 3080",
+    "gpu_memory_gb": 10.0,
+    "gpu_capability": "8.6",
+    "driver_version": "617.14"
+  },
+  "diverged": false,
+  "error": null
+}

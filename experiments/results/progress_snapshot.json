@@ -1,0 +1,311 @@
+{
+  "updatedAt": "2026-11-08T19:49:57+00:00",
+  "totalRuns": 3288,
+  "doneRuns": 3266,
+  "sweepRuns": 2940,
+  "totalHours": 13.98,
+  "doneHours": 12.55,
+  "remainingHours": 1.43,
+  "elapsedHours": 27.67,
+  "overallPercent": 29.8,
+  "models": {
+    "total": 0,
+    "original": 0,
+    "gold": 0,
+    "expected": 31
+  },
+  "activity": {
+    "label": "E5 \u2014 Cross-dataset",
+    "epoch": 230,
+    "totalEpochs": 252,
+    "valAccuracy": null,
+    "fraction": 0.9127,
+    "source": "runs",
+    "unit": "runs"
+  },
+  "stages": [
+    {
+      "id": "CAL",
+      "name": "Operating-point calibration",
+      "runs": 5,
+      "hours": 0.931,
+      "question": "What impair rate and repair budget reproduce the paper's own target?",
+      "done": 5,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 0.931,
+      "rateEstimated": false
+    },
+    {
+      "id": "E1",
+      "name": "Reproduction & baselines",
+      "runs": 200,
+      "hours": 0.408,
+      "question": "Does our implementation match the published table?",
+      "done": 200,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 0.408,
+      "rateEstimated": false
+    },
+    {
+      "id": "P1",
+      "name": "Noise sweep, published repair budget",
+      "runs": 840,
+      "hours": 3.458,
+      "question": "What does the sweep look like at the reference paper's own repair budget?",
+      "done": 840,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 3.458,
+      "rateEstimated": false
+    },
+    {
+      "id": "E2",
+      "name": "Core noise sweep",
+      "runs": 840,
+      "hours": 2.163,
+      "question": "RQ1-RQ3: does the distribution matter, and is it separable from magnitude?",
+      "done": 840,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 2.163,
+      "rateEstimated": false
+    },
+    {
+      "id": "E3",
+      "name": "Sparsity ablation",
+      "runs": 90,
+      "hours": 0.249,
+      "question": "RQ1: does impulse sparsity change the outcome?",
+      "done": 90,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 0.249,
+      "rateEstimated": false
+    },
+    {
+      "id": "E4",
+      "name": "Multi-class & architecture",
+      "runs": 756,
+      "hours": 0.726,
+      "question": "RQ5: does the effect survive more classes and a second network?",
+      "done": 756,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 0.726,
+      "rateEstimated": false
+    },
+    {
+      "id": "E5",
+      "name": "Cross-dataset",
+      "runs": 252,
+      "hours": 4.915,
+      "question": "RQ5: does it generalise to CIFAR-100 and Fashion-MNIST?",
+      "hoursObserved": true,
+      "hoursSpent": 3.485,
+      "done": 230,
+      "fraction": 0.9127,
+      "status": "running",
+      "hoursDone": 3.485,
+      "rateEstimated": false
+    },
+    {
+      "id": "E6",
+      "name": "Residual information",
+      "runs": 84,
+      "hours": 0.338,
+      "question": "RQ4: is the class removed, or only suppressed at the output?",
+      "done": 84,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 0.338,
+      "rateEstimated": false
+    },
+    {
+      "id": "E7",
+      "name": "Relearn time",
+      "runs": 84,
+      "hours": 0.381,
+      "question": "RQ4: how quickly does the forgotten class come back?",
+      "done": 84,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 0.381,
+      "rateEstimated": false
+    },
+    {
+      "id": "E8",
+      "name": "Noise diagnostics",
+      "runs": 7,
+      "hours": 0.008,
+      "question": "RQ2: does optimisation erase the distributional differences?",
+      "done": 7,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 0.008,
+      "rateEstimated": false
+    },
+    {
+      "id": "E9",
+      "name": "Alpha sensitivity",
+      "runs": 126,
+      "hours": 0.388,
+      "question": "RQ2: is the fixed regularisation weight favouring any family?",
+      "done": 126,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 0.388,
+      "rateEstimated": false
+    },
+    {
+      "id": "E10",
+      "name": "Qualitative artefacts",
+      "runs": 4,
+      "hours": 0.019,
+      "question": "Where do the forgotten images go, and does inference cost change?",
+      "done": 4,
+      "fraction": 1.0,
+      "status": "done",
+      "hoursDone": 0.019,
+      "rateEstimated": false
+    }
+  ],
+  "measured": {
+    "training": [
+      {
+        "dataset": "cifar10",
+        "architecture": "resnet18",
+        "parameters": 11173962,
+        "seconds_per_epoch": 7.969303566666592,
+        "converged_epochs": 150,
+        "converged_minutes": 19.92325891666648
+      },
+      {
+        "dataset": "cifar10",
+        "architecture": "allcnn",
+        "parameters": 1408234,
+        "seconds_per_epoch": 4.610285733332906,
+        "converged_epochs": 150,
+        "converged_minutes": 11.525714333332266
+      },
+      {
+        "dataset": "fashion_mnist",
+        "architecture": "resnet18",
+        "parameters": 11172810,
+        "seconds_per_epoch": 8.177438166666738,
+        "converged_epochs": 60,
+        "converged_minutes": 8.177438166666738
+      }
+    ],
+    "unlearning": [
+      {
+        "method": "dnf",
+        "total_seconds": 0.696274000001722,
+        "noise_seconds": 0.0002013000012084376,
+        "impair_seconds": 0.4341628000001947,
+        "repair_seconds": 0.25147890000152984
+      },
+      {
+        "method": "usifr",
+        "total_seconds": 4.649804500000755,
+        "noise_seconds": 4.080564699997922,
+        "impair_seconds": 0.3152165999999852,
+        "repair_seconds": 0.25136660000134725
+      },
+      {
+        "method": "unsir",
+        "total_seconds": 4.442150200000469,
+        "noise_seconds": 3.8734212999988813,
+        "impair_seconds": 0.3147911000014574,
+        "repair_seconds": 0.2514334000006784
+      }
+    ],
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "torch": "2.11.0+cu128",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "cudnn_version": 91900,
+      "torchvision": "0.26.0+cu128",
+      "gpu_name": "NVIDIA GeForce RTX 3080",
+      "gpu_memory_gb": 10.0,
+      "gpu_capability": "8.6",
+      "driver_version": "617.14"
+    },
+    "noise": [
+      {
+        "family": "gaussian",
+        "expected_excess_kurtosis": 0.0,
+        "mean": -0.00039560877485200763,
+        "std": 0.9993545413017273,
+        "excess_kurtosis": -0.006632804870605469,
+        "skewness": -0.001365971053019166,
+        "abs_max": 4.917165279388428,
+        "fraction_zero": 0.0
+      },
+      {
+        "family": "uniform",
+        "expected_excess_kurtosis": -1.2,
+        "mean": -0.0006271295715123415,
+        "std": 0.9999058246612549,
+        "excess_kurtosis": -1.199475884437561,
+        "skewness": -6.092529292800464e-05,
+        "abs_max": 1.7320499420166016,
+        "fraction_zero": 0.0
+      },
+      {
+        "family": "rademacher",
+        "expected_excess_kurtosis": -2.0,
+        "mean": 0.0008341471548192203,
+        "std": 1.000000238418579,
+        "excess_kurtosis": -1.9999972581863403,
+        "skewness": -0.00166829745285213,
+        "abs_max": 1.0,
+        "fraction_zero": 0.0
+      },
+      {
+        "family": "laplacian",
+        "expected_excess_kurtosis": 3.0,
+        "mean": 0.0005333481240086257,
+        "std": 1.0006368160247803,
+        "excess_kurtosis": 3.0611348152160645,
+        "skewness": 0.0031978331971913576,
+        "abs_max": 9.358087539672852,
+        "fraction_zero": 0.0
+      },
+      {
+        "family": "student_t(nu=5)",
+        "expected_excess_kurtosis": 6.0,
+        "mean": -8.886369862182164e-09,
+        "std": 0.9999998807907104,
+        "excess_kurtosis": 1.7142648696899414,
+        "skewness": -0.012779654003679752,
+        "abs_max": 4.100019931793213,
+        "fraction_zero": 0.0
+      },
+      {
+        "family": "sparse_impulse(p=0.05)",
+        "expected_excess_kurtosis": 17.0,
+        "mean": 0.0006312142359092832,
+        "std": 0.9975993633270264,
+        "excess_kurtosis": 17.096376419067383,
+        "skewness": 0.010817107744514942,
+        "abs_max": 4.4721360206604,
+        "fraction_zero": 0.9502398371696472
+      },
+      {
+        "family": "structured_lowfreq",
+        "expected_excess_kurtosis": 0.0,
+        "mean": 1.3504177331924438e-08,
+        "std": 1.0,
+        "excess_kurtosis": 0.33130788803100586,
+        "skewness": -0.00503668375313282,
+        "abs_max": 5.692732334136963,
+        "fraction_zero": 0.0
+      }
+    ]
+  }
+}

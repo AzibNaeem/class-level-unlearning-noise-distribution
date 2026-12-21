@@ -1,0 +1,50 @@
+{
+  "experiment": "E7_relearn_time",
+  "dataset": "cifar10",
+  "architecture": "resnet18",
+  "method": "usifr",
+  "noise_family": "laplacian",
+  "sigma": 1.0,
+  "forget_classes": [
+    5
+  ],
+  "seed": 0,
+  "subset_index": 1,
+  "base_variant": "converged",
+  "config": {
+    "noise": {
+      "family": "laplacian",
+      "sigma": 1.0,
+      "sparse_p": 0.05,
+      "student_df": 5
+    }
+  },
+  "metrics": {
+    "forget_accuracy": 6.088888888888889,
+    "retain_accuracy": 98.78518518518518,
+    "test_forget_accuracy": 5.9,
+    "test_retain_accuracy": 93.38888888888889,
+    "val_accuracy": 85.22,
+    "relearn_target_accuracy": 100.0,
+    "relearn_epochs": 4,
+    "relearn_censored": false,
+    "relearn_seconds": 1.8200932999989163
+  },
+  "timings": {},
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "cuda_version": "12.8",
+    "cudnn_version": 91900,
+    "torchvision": "0.26.0+cu128",
+    "gpu_name": "NVIDIA GeForce RTX 3080",
+    "gpu_memory_gb": 10.0,
+    "gpu_capability": "8.6",
+    "driver_version": "617.14"
+  },
+  "diverged": false,
+  "error": null
+}

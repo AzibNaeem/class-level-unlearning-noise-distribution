@@ -1,0 +1,76 @@
+{
+  "experiment": "E6_residual_information",
+  "dataset": "cifar10",
+  "architecture": "resnet18",
+  "method": "dnf",
+  "noise_family": "sparse_impulse(p=0.05)",
+  "sigma": 1.0,
+  "forget_classes": [
+    4
+  ],
+  "seed": 0,
+  "subset_index": 0,
+  "base_variant": "converged",
+  "config": {
+    "noise": {
+      "family": "sparse_impulse",
+      "sigma": 1.0,
+      "sparse_p": 0.05,
+      "student_df": 5
+    },
+    "reference_probes": {
+      "original": {
+        "mia_score": 1.4000000000000001,
+        "mia_attack_accuracy": 57.074999999999996,
+        "probe_forget_accuracy": 96.79802955665025,
+        "probe_retain_accuracy": 93.68391764051196,
+        "probe_chance_level": 10.0,
+        "kmeans_nmi": 0.8850846094018333,
+        "kmeans_forget_cluster_purity": 94.07582938388626,
+        "kmeans_forget_prior": 10.15
+      },
+      "gold": {
+        "mia_score": 76.1,
+        "mia_attack_accuracy": 57.225,
+        "probe_forget_accuracy": 71.42857142857143,
+        "probe_retain_accuracy": 92.71007234279355,
+        "probe_chance_level": 10.0,
+        "kmeans_nmi": 0.8007050728029188,
+        "kmeans_forget_cluster_purity": 59.41422594142259,
+        "kmeans_forget_prior": 10.15
+      }
+    }
+  },
+  "metrics": {
+    "mia_score": 88.9,
+    "mia_attack_accuracy": 54.974999999999994,
+    "forget_bias_mean": -0.020948413759469986,
+    "forget_bias_shift": -0.017815420404076576,
+    "retain_bias_mean": 0.0023014897014945745,
+    "bias_stability_coefficient": -1.634209156036377,
+    "bias_restored_forget_accuracy": 6.666666666666667,
+    "probe_forget_accuracy": 88.17733990147784,
+    "probe_retain_accuracy": 92.15358931552588,
+    "probe_chance_level": 10.0,
+    "kmeans_nmi": 0.7849592653136196,
+    "kmeans_forget_cluster_purity": 64.42953020134227,
+    "kmeans_forget_prior": 10.15
+  },
+  "timings": {},
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "cuda_version": "12.8",
+    "cudnn_version": 91900,
+    "torchvision": "0.26.0+cu128",
+    "gpu_name": "NVIDIA GeForce RTX 3080",
+    "gpu_memory_gb": 10.0,
+    "gpu_capability": "8.6",
+    "driver_version": "617.14"
+  },
+  "diverged": false,
+  "error": null
+}

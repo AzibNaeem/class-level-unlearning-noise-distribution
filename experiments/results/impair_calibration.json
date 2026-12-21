@@ -1,0 +1,597 @@
+{
+  "cifar10/resnet18": {
+    "impair_lr": 0.8,
+    "selection_rule": "smallest_rate_on_target",
+    "target_reached": true,
+    "selected_test_forget_accuracy": 0.0,
+    "selected_test_retain_accuracy": 68.79,
+    "target_forget_accuracy": 1.0,
+    "collapse_retain_floor": 47.51,
+    "original_test_accuracy": 95.02,
+    "paper_impair_lr": 0.02,
+    "forget_sets_used": [
+      [
+        0
+      ],
+      [
+        6
+      ],
+      [
+        9
+      ]
+    ],
+    "sweep": [
+      {
+        "impair_lr": 0.02,
+        "retain_drop": 0.63,
+        "collapsed": false,
+        "test_forget_accuracy": 96.03,
+        "test_retain_accuracy": 94.39,
+        "forget_accuracy": 99.99,
+        "retain_accuracy": 99.98
+      },
+      {
+        "impair_lr": 0.05,
+        "retain_drop": 0.76,
+        "collapsed": false,
+        "test_forget_accuracy": 93.63,
+        "test_retain_accuracy": 94.26,
+        "forget_accuracy": 99.96,
+        "retain_accuracy": 99.95
+      },
+      {
+        "impair_lr": 0.1,
+        "retain_drop": 2.01,
+        "collapsed": false,
+        "test_forget_accuracy": 90.37,
+        "test_retain_accuracy": 93.01,
+        "forget_accuracy": 97.84,
+        "retain_accuracy": 99.39
+      },
+      {
+        "impair_lr": 0.2,
+        "retain_drop": 4.08,
+        "collapsed": false,
+        "test_forget_accuracy": 79.93,
+        "test_retain_accuracy": 90.94,
+        "forget_accuracy": 87.97,
+        "retain_accuracy": 97.8
+      },
+      {
+        "impair_lr": 0.3,
+        "retain_drop": 7.7,
+        "collapsed": false,
+        "test_forget_accuracy": 53.37,
+        "test_retain_accuracy": 87.32,
+        "forget_accuracy": 58.43,
+        "retain_accuracy": 94.15
+      },
+      {
+        "impair_lr": 0.5,
+        "retain_drop": 15.65,
+        "collapsed": false,
+        "test_forget_accuracy": 4.33,
+        "test_retain_accuracy": 79.37,
+        "forget_accuracy": 3.78,
+        "retain_accuracy": 84.82
+      },
+      {
+        "impair_lr": 0.8,
+        "retain_drop": 26.23,
+        "collapsed": false,
+        "test_forget_accuracy": 0.0,
+        "test_retain_accuracy": 68.79,
+        "forget_accuracy": 0.02,
+        "retain_accuracy": 71.72
+      },
+      {
+        "impair_lr": 1.2,
+        "retain_drop": 58.93,
+        "collapsed": true,
+        "test_forget_accuracy": 0.0,
+        "test_retain_accuracy": 36.09,
+        "forget_accuracy": 0.0,
+        "retain_accuracy": 36.86
+      },
+      {
+        "impair_lr": 2.0,
+        "retain_drop": 81.96,
+        "collapsed": true,
+        "test_forget_accuracy": 0.1,
+        "test_retain_accuracy": 13.06,
+        "forget_accuracy": 0.08,
+        "retain_accuracy": 13.15
+      }
+    ],
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "torch": "2.11.0+cu128",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "cudnn_version": 91900,
+      "torchvision": "0.26.0+cu128",
+      "gpu_name": "NVIDIA GeForce RTX 3080",
+      "gpu_memory_gb": 10.0,
+      "gpu_capability": "8.6",
+      "driver_version": "617.14"
+    }
+  },
+  "cifar10/allcnn": {
+    "impair_lr": 0.5,
+    "selection_rule": "min_forget_without_collapse",
+    "target_reached": false,
+    "selected_test_forget_accuracy": 60.2,
+    "selected_test_retain_accuracy": 52.33,
+    "target_forget_accuracy": 1.0,
+    "collapse_retain_floor": 46.83,
+    "original_test_accuracy": 93.65,
+    "paper_impair_lr": 0.009,
+    "forget_sets_used": [
+      [
+        0
+      ],
+      [
+        6
+      ],
+      [
+        9
+      ]
+    ],
+    "sweep": [
+      {
+        "impair_lr": 0.02,
+        "retain_drop": 0.58,
+        "collapsed": false,
+        "test_forget_accuracy": 92.2,
+        "test_retain_accuracy": 93.07,
+        "forget_accuracy": 99.29,
+        "retain_accuracy": 99.59
+      },
+      {
+        "impair_lr": 0.05,
+        "retain_drop": 1.22,
+        "collapsed": false,
+        "test_forget_accuracy": 87.63,
+        "test_retain_accuracy": 92.43,
+        "forget_accuracy": 95.56,
+        "retain_accuracy": 99.17
+      },
+      {
+        "impair_lr": 0.1,
+        "retain_drop": 2.54,
+        "collapsed": false,
+        "test_forget_accuracy": 80.23,
+        "test_retain_accuracy": 91.11,
+        "forget_accuracy": 87.09,
+        "retain_accuracy": 97.95
+      },
+      {
+        "impair_lr": 0.2,
+        "retain_drop": 8.81,
+        "collapsed": false,
+        "test_forget_accuracy": 67.4,
+        "test_retain_accuracy": 84.84,
+        "forget_accuracy": 71.78,
+        "retain_accuracy": 91.01
+      },
+      {
+        "impair_lr": 0.3,
+        "retain_drop": 18.94,
+        "collapsed": false,
+        "test_forget_accuracy": 60.33,
+        "test_retain_accuracy": 74.71,
+        "forget_accuracy": 63.03,
+        "retain_accuracy": 79.26
+      },
+      {
+        "impair_lr": 0.5,
+        "retain_drop": 41.32,
+        "collapsed": false,
+        "test_forget_accuracy": 60.2,
+        "test_retain_accuracy": 52.33,
+        "forget_accuracy": 61.01,
+        "retain_accuracy": 54.92
+      },
+      {
+        "impair_lr": 0.8,
+        "retain_drop": 72.12,
+        "collapsed": true,
+        "test_forget_accuracy": 78.5,
+        "test_retain_accuracy": 21.53,
+        "forget_accuracy": 78.79,
+        "retain_accuracy": 21.66
+      },
+      {
+        "impair_lr": 1.2,
+        "retain_drop": 81.91,
+        "collapsed": true,
+        "test_forget_accuracy": 47.1,
+        "test_retain_accuracy": 11.74,
+        "forget_accuracy": 46.86,
+        "retain_accuracy": 11.58
+      },
+      {
+        "impair_lr": 2.0,
+        "retain_drop": 93.32,
+        "collapsed": true,
+        "test_forget_accuracy": 97.17,
+        "test_retain_accuracy": 0.33,
+        "forget_accuracy": 96.79,
+        "retain_accuracy": 0.34
+      }
+    ],
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "torch": "2.11.0+cu128",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "cudnn_version": 91900,
+      "torchvision": "0.26.0+cu128",
+      "gpu_name": "NVIDIA GeForce RTX 3080",
+      "gpu_memory_gb": 10.0,
+      "gpu_capability": "8.6",
+      "driver_version": "617.14"
+    }
+  },
+  "cifar100/resnet18": {
+    "impair_lr": 0.5,
+    "selection_rule": "min_forget_without_collapse",
+    "target_reached": false,
+    "selected_test_forget_accuracy": 13.0,
+    "selected_test_retain_accuracy": 40.0,
+    "target_forget_accuracy": 1.0,
+    "collapse_retain_floor": 38.7,
+    "original_test_accuracy": 77.41,
+    "paper_impair_lr": 0.00065,
+    "forget_sets_used": [
+      [
+        7
+      ],
+      [
+        33
+      ],
+      [
+        91
+      ]
+    ],
+    "sweep": [
+      {
+        "impair_lr": 0.02,
+        "retain_drop": 2.14,
+        "collapsed": false,
+        "test_forget_accuracy": 77.33,
+        "test_retain_accuracy": 75.27,
+        "forget_accuracy": 99.85,
+        "retain_accuracy": 99.53
+      },
+      {
+        "impair_lr": 0.05,
+        "retain_drop": 3.73,
+        "collapsed": false,
+        "test_forget_accuracy": 74.0,
+        "test_retain_accuracy": 73.68,
+        "forget_accuracy": 97.63,
+        "retain_accuracy": 98.99
+      },
+      {
+        "impair_lr": 0.1,
+        "retain_drop": 7.67,
+        "collapsed": false,
+        "test_forget_accuracy": 64.67,
+        "test_retain_accuracy": 69.74,
+        "forget_accuracy": 87.93,
+        "retain_accuracy": 96.11
+      },
+      {
+        "impair_lr": 0.2,
+        "retain_drop": 14.15,
+        "collapsed": false,
+        "test_forget_accuracy": 50.33,
+        "test_retain_accuracy": 63.26,
+        "forget_accuracy": 61.56,
+        "retain_accuracy": 83.38
+      },
+      {
+        "impair_lr": 0.3,
+        "retain_drop": 21.84,
+        "collapsed": false,
+        "test_forget_accuracy": 28.0,
+        "test_retain_accuracy": 55.57,
+        "forget_accuracy": 31.56,
+        "retain_accuracy": 67.54
+      },
+      {
+        "impair_lr": 0.5,
+        "retain_drop": 37.41,
+        "collapsed": false,
+        "test_forget_accuracy": 13.0,
+        "test_retain_accuracy": 40.0,
+        "forget_accuracy": 12.89,
+        "retain_accuracy": 43.88
+      },
+      {
+        "impair_lr": 0.8,
+        "retain_drop": 55.56,
+        "collapsed": true,
+        "test_forget_accuracy": 14.67,
+        "test_retain_accuracy": 21.85,
+        "forget_accuracy": 13.85,
+        "retain_accuracy": 22.53
+      },
+      {
+        "impair_lr": 1.2,
+        "retain_drop": 70.39,
+        "collapsed": true,
+        "test_forget_accuracy": 10.0,
+        "test_retain_accuracy": 7.02,
+        "forget_accuracy": 13.7,
+        "retain_accuracy": 7.39
+      },
+      {
+        "impair_lr": 2.0,
+        "retain_drop": 75.69,
+        "collapsed": true,
+        "test_forget_accuracy": 23.33,
+        "test_retain_accuracy": 1.72,
+        "forget_accuracy": 16.67,
+        "retain_accuracy": 1.83
+      }
+    ],
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "torch": "2.11.0+cu128",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "cudnn_version": 91900,
+      "torchvision": "0.26.0+cu128",
+      "gpu_name": "NVIDIA GeForce RTX 3080",
+      "gpu_memory_gb": 10.0,
+      "gpu_capability": "8.6",
+      "driver_version": "617.14"
+    }
+  },
+  "cifar100/mobilenetv2": {
+    "impair_lr": 0.3,
+    "selection_rule": "min_forget_without_collapse",
+    "target_reached": false,
+    "selected_test_forget_accuracy": 13.0,
+    "selected_test_retain_accuracy": 43.45,
+    "target_forget_accuracy": 1.0,
+    "collapse_retain_floor": 36.22,
+    "original_test_accuracy": 72.44,
+    "paper_impair_lr": 0.0007,
+    "forget_sets_used": [
+      [
+        7
+      ],
+      [
+        33
+      ],
+      [
+        91
+      ]
+    ],
+    "sweep": [
+      {
+        "impair_lr": 0.02,
+        "retain_drop": 2.53,
+        "collapsed": false,
+        "test_forget_accuracy": 71.0,
+        "test_retain_accuracy": 69.91,
+        "forget_accuracy": 88.07,
+        "retain_accuracy": 92.88
+      },
+      {
+        "impair_lr": 0.05,
+        "retain_drop": 4.9,
+        "collapsed": false,
+        "test_forget_accuracy": 64.33,
+        "test_retain_accuracy": 67.54,
+        "forget_accuracy": 78.44,
+        "retain_accuracy": 88.54
+      },
+      {
+        "impair_lr": 0.1,
+        "retain_drop": 8.91,
+        "collapsed": false,
+        "test_forget_accuracy": 49.0,
+        "test_retain_accuracy": 63.53,
+        "forget_accuracy": 55.7,
+        "retain_accuracy": 79.12
+      },
+      {
+        "impair_lr": 0.2,
+        "retain_drop": 18.94,
+        "collapsed": false,
+        "test_forget_accuracy": 32.67,
+        "test_retain_accuracy": 53.5,
+        "forget_accuracy": 33.48,
+        "retain_accuracy": 60.86
+      },
+      {
+        "impair_lr": 0.3,
+        "retain_drop": 28.99,
+        "collapsed": false,
+        "test_forget_accuracy": 13.0,
+        "test_retain_accuracy": 43.45,
+        "forget_accuracy": 17.33,
+        "retain_accuracy": 46.7
+      },
+      {
+        "impair_lr": 0.5,
+        "retain_drop": 44.34,
+        "collapsed": true,
+        "test_forget_accuracy": 17.0,
+        "test_retain_accuracy": 28.1,
+        "forget_accuracy": 15.19,
+        "retain_accuracy": 29.22
+      },
+      {
+        "impair_lr": 0.8,
+        "retain_drop": 57.89,
+        "collapsed": true,
+        "test_forget_accuracy": 21.67,
+        "test_retain_accuracy": 14.55,
+        "forget_accuracy": 22.67,
+        "retain_accuracy": 15.03
+      },
+      {
+        "impair_lr": 1.2,
+        "retain_drop": 64.57,
+        "collapsed": true,
+        "test_forget_accuracy": 19.67,
+        "test_retain_accuracy": 7.87,
+        "forget_accuracy": 19.85,
+        "retain_accuracy": 8.0
+      },
+      {
+        "impair_lr": 2.0,
+        "retain_drop": 71.0,
+        "collapsed": true,
+        "test_forget_accuracy": 19.67,
+        "test_retain_accuracy": 1.44,
+        "forget_accuracy": 17.85,
+        "retain_accuracy": 1.47
+      }
+    ],
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "torch": "2.11.0+cu128",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "cudnn_version": 91900,
+      "torchvision": "0.26.0+cu128",
+      "gpu_name": "NVIDIA GeForce RTX 3080",
+      "gpu_memory_gb": 10.0,
+      "gpu_capability": "8.6",
+      "driver_version": "617.14"
+    }
+  },
+  "fashion_mnist/resnet18": {
+    "impair_lr": 0.8,
+    "selection_rule": "min_forget_without_collapse",
+    "target_reached": false,
+    "selected_test_forget_accuracy": 11.87,
+    "selected_test_retain_accuracy": 50.59,
+    "target_forget_accuracy": 1.0,
+    "collapse_retain_floor": 47.38,
+    "original_test_accuracy": 94.77,
+    "paper_impair_lr": 0.02,
+    "forget_sets_used": [
+      [
+        0
+      ],
+      [
+        6
+      ],
+      [
+        9
+      ]
+    ],
+    "sweep": [
+      {
+        "impair_lr": 0.02,
+        "retain_drop": -0.32,
+        "collapsed": false,
+        "test_forget_accuracy": 89.0,
+        "test_retain_accuracy": 95.09,
+        "forget_accuracy": 99.82,
+        "retain_accuracy": 99.96
+      },
+      {
+        "impair_lr": 0.05,
+        "retain_drop": -0.15,
+        "collapsed": false,
+        "test_forget_accuracy": 85.87,
+        "test_retain_accuracy": 94.92,
+        "forget_accuracy": 97.65,
+        "retain_accuracy": 99.85
+      },
+      {
+        "impair_lr": 0.1,
+        "retain_drop": 0.23,
+        "collapsed": false,
+        "test_forget_accuracy": 75.4,
+        "test_retain_accuracy": 94.54,
+        "forget_accuracy": 87.21,
+        "retain_accuracy": 99.33
+      },
+      {
+        "impair_lr": 0.2,
+        "retain_drop": 1.84,
+        "collapsed": false,
+        "test_forget_accuracy": 46.3,
+        "test_retain_accuracy": 92.93,
+        "forget_accuracy": 53.28,
+        "retain_accuracy": 97.02
+      },
+      {
+        "impair_lr": 0.3,
+        "retain_drop": 5.98,
+        "collapsed": false,
+        "test_forget_accuracy": 18.83,
+        "test_retain_accuracy": 88.79,
+        "forget_accuracy": 23.14,
+        "retain_accuracy": 92.16
+      },
+      {
+        "impair_lr": 0.5,
+        "retain_drop": 23.69,
+        "collapsed": false,
+        "test_forget_accuracy": 13.57,
+        "test_retain_accuracy": 71.08,
+        "forget_accuracy": 14.52,
+        "retain_accuracy": 72.29
+      },
+      {
+        "impair_lr": 0.8,
+        "retain_drop": 44.18,
+        "collapsed": false,
+        "test_forget_accuracy": 11.87,
+        "test_retain_accuracy": 50.59,
+        "forget_accuracy": 11.63,
+        "retain_accuracy": 51.34
+      },
+      {
+        "impair_lr": 1.2,
+        "retain_drop": 54.66,
+        "collapsed": true,
+        "test_forget_accuracy": 1.6,
+        "test_retain_accuracy": 40.11,
+        "forget_accuracy": 1.23,
+        "retain_accuracy": 40.37
+      },
+      {
+        "impair_lr": 2.0,
+        "retain_drop": 83.65,
+        "collapsed": true,
+        "test_forget_accuracy": 33.23,
+        "test_retain_accuracy": 11.12,
+        "forget_accuracy": 33.26,
+        "retain_accuracy": 11.14
+      }
+    ],
+    "environment": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "torch": "2.11.0+cu128",
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "cudnn_version": 91900,
+      "torchvision": "0.26.0+cu128",
+      "gpu_name": "NVIDIA GeForce RTX 3080",
+      "gpu_memory_gb": 10.0,
+      "gpu_capability": "8.6",
+      "driver_version": "617.14"
+    }
+  }
+}
